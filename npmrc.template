@@ -1,0 +1,21 @@
+# npm install policy for this project - no auth tokens.
+# copy it to .npmrc beside package.json:
+#   cp npmrc.template .npmrc
+#
+# .npmrc itself stays out of git, because a file of that name can also hold
+# registry tokens. `make preflight` checks that .npmrc carries these settings.
+
+# block all lifecycle scripts (preinstall/postinstall). most npm supply-chain
+# payloads since 2025 exploited these. use @lavamoat/allow-scripts to
+# allowlist packages that genuinely need a postinstall (native modules)
+ignore-scripts=true
+
+# pin to exact versions - no ^ or ~ ranges. prevents semver resolution from
+# pulling a just-published malicious patch
+save-exact=true
+
+# npm v11.10.0+ (Feb 2026): refuse to resolve versions younger than 7 days,
+# also on a manual npm ci / npm install. older npm versions silently ignore
+# the setting. an update that fixes a vulnerability is not exempt: override it
+# for that one command with --min-release-age=0
+min-release-age=7

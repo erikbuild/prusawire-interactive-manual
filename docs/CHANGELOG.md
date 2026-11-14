@@ -1,0 +1,31 @@
+# changelog
+
+## 2026-11-10
+
+### added
+
+- repository: `make install-hooks` installs a pre-commit hook that blocks secrets and files that must not be in git (env files, keys, credentials, registry config, dumps), and a commit-msg hook that checks the message format. `make preflight` audits the gitignore, the tracked files and history for secrets, `.env.example`, and the npm and Python dependency pins
+
+## 2026-11-09
+
+### added
+
+- manual: the whole Prusawire 2026.R1 assembly manual as animated steps on the CAD model. 18 chapters, from the frame to the spool holder (manual pp. 10-161), each step with the manual's text, its tips and the pages it comes from
+- records: a page-by-page transcript of the manual for every chapter in `docs/transcripts/`, with every "CAD vs manual" decision and what is not drawn. `docs/transcripts/00-whole-model.md` accounts for every solid of the CAD
+- records: `docs/manual-findings.md` lists where the assembly manual disagrees with itself or with the CAD, and the questions for its author
+- viewer: a step can hide parts that cover the action, as the manual's own drawings leave them out (`hide`). the front deck panel steps use it to show the deck under the heatbed
+- viewer: a built sub-assembly can be moved again on the bench and stays off the printer until a step carries it there. the extrusion sliding into the right XZ block (manual p.36) uses it
+- parts panel: a part made of unnamed CAD bodies or of many solids shows the name of its component instead of a body reference
+- build: `npm test` runs the catalog tests, the checks of the built model against the manual's table of contents, and a walk through every step in headless Chrome
+- docs: `docs/writing-a-chapter.md` describes how a chapter is written and checked
+
+### changed
+
+everything below is against the VORON Trident R2 interactive manual this project is built on (see `CREDITS.md`).
+
+- chapters: every chapter is a module of its own in `tools/chapters/`, with its title in the module. `tools/catalog.cjs` keeps the shared helpers and the loader
+- build: the hardware simplifier knows Prusawire's part names and also simplifies the bought-in assemblies the CAD models down to the component (circuit boards, power supply, display, toolhead, spools)
+- build: `dist/` is build output and is not committed. the STEP is a local export in `source/` and is not downloaded
+- build: the Python dependency is locked (`pyproject.toml`, `uv.lock`) and installed with `uv sync --frozen`
+- page: Prusawire's name, colours, credits and links. the source and issue links appear once a repository address is set in `tools/build-page.cjs`
+- `tools/record-social.mjs`: Prusawire's title and file names, and the site address in the caption comes from `--site`

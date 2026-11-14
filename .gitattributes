@@ -1,0 +1,54 @@
+# normalize every text file to LF in the repo regardless of the OS the
+# developer checked out on. without this, windows checkouts will commit CRLF
+# line endings, and any shell script committed that way breaks on linux
+# with `bad interpreter: /bin/bash^M`.
+#
+# * text=auto    auto-detect text files and normalize line endings
+# eol=lf         always LF in the working tree, regardless of git config
+
+* text=auto eol=lf
+
+# shell / unix tooling must be LF
+*.sh               text eol=lf
+Makefile           text eol=lf
+scripts/pre-commit text eol=lf
+scripts/commit-msg text eol=lf
+.env.example       text eol=lf
+.gitignore         text eol=lf
+.gitattributes     text eol=lf
+
+# source code - always LF
+*.js   text eol=lf
+*.mjs  text eol=lf
+*.cjs  text eol=lf
+*.py   text eol=lf
+
+# config / markup - LF
+*.json text eol=lf
+*.yaml text eol=lf
+*.yml  text eol=lf
+*.toml text eol=lf
+*.html text eol=lf
+*.css  text eol=lf
+*.svg  text eol=lf
+*.md   text eol=lf
+
+# binary files - never normalize
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.webp binary
+*.ico  binary
+*.pdf  binary
+*.bin  binary
+*.mp4  binary
+*.tgz  binary
+
+# lockfiles - mark as generated so github collapses diffs
+package-lock.json linguist-generated=true
+uv.lock           linguist-generated=true
+
+# keep these out of the language stats
+docs/**           linguist-documentation=true
+tools/teardown/** linguist-vendored=true

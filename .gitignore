@@ -1,0 +1,46 @@
+# ── secrets and env ──
+.env
+.env.*
+!.env.example
+!.env.sample
+!**/.env.example
+!**/.env.sample
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.p8
+*.mobileprovision
+*.provisionprofile
+credentials.json
+service-account*.json
+*-credentials.json
+.npmrc
+
+# ── data dumps ──
+*.sql
+*.dump
+*.pgdump
+
+# ── dependencies and build output ──
+__pycache__/
+*.py[cod]
+node_modules/
+.npm/
+dist/
+build/
+.venv/
+
+# ── cad and manual sources ──
+# the STEP export is 236 MB and the manual PDF belongs to the Prusawire repo
+source/
+
+# ── local state ──
+# the agent configuration (rules, hooks, review setup) stays on the machine it is used on
+.claude/
+
+# ── editor and os ──
+*.swp
+*.swo
+.DS_Store

@@ -1,0 +1,47 @@
+# https://editorconfig.org/
+#
+# read natively by vs code, jetbrains, zed, neovim, vim, sublime, xcode,
+# emacs, pycharm, webstorm, rider - no plugin needed. prettier and most
+# formatters also honour it.
+
+root = true
+
+# defaults for every file
+[*]
+indent_style = space
+indent_size = 2
+end_of_line = lf
+charset = utf-8
+trim_trailing_whitespace = true
+insert_final_newline = true
+max_line_length = 120
+
+# python
+[*.py]
+indent_size = 4
+
+# makefiles require real tabs - otherwise `missing separator` errors
+[Makefile]
+indent_style = tab
+indent_size = 4
+
+# markdown keeps trailing whitespace for hard breaks
+[*.md]
+trim_trailing_whitespace = false
+max_line_length = off
+
+# lockfiles - don't reformat
+[{package-lock.json,uv.lock}]
+indent_style = unset
+indent_size = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+
+# vendored code keeps its upstream formatting
+[tools/teardown/**]
+indent_style = unset
+indent_size = unset
+end_of_line = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+max_line_length = unset

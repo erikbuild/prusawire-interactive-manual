@@ -1,0 +1,57 @@
+# project
+
+**this file is for what an agent cannot figure out from reading the code.**
+
+the interactive assembly manual for the Prusawire 2026.R1: a static web page that plays every
+step of the Prusawire assembly manual on the CAD model. the build reads a STEP export of the
+whole printer with OpenCascade, the chapter modules pick parts out of the CAD product tree and
+describe the manual's steps, and the result is packed into `dist/` (one html file and one
+model binary). it is an adaptation of the VORON Trident R2 interactive manual by Mairis Skuja
+(Iconic FAB), GPL-3.0.
+
+## apps
+
+| path | app | stack | role |
+|---|---|---|---|
+| `.` | interactive manual | node 24 (commonjs build tools), python 3.12 through uv (STEP reader), three.js in the browser | the build tools, the chapters and the page |
+
+- there are no deployment manifests: `dist/` is a static site
+
+## what the code does not say
+
+| fact | consequence |
+|---|---|
+| `source/` is not in git. the STEP is a Fusion export of the Prusawire CAD (236 MB) and only the CAD's owner can produce it | no CI or fresh clone can run `npm run step`. `build/assembly.json` is the hand-off |
+| a chapter pins itself to the CAD by product-tree names and instance counts | a re-export with renamed or re-nested components stops the build on purpose. fix the chapter's picks. never loosen a count to get a green build |
+| `tools/teardown/` is vendored third-party code (MIT, Jakub Krehel) | keep it byte-identical to its upstream. no house headers, no reformatting |
+| `src/app.js`, `src/page.html`, `src/export-worker.js`, `tools/build-*.cjs`, `tools/snap.cjs`, `tools/simplify-hardware.cjs`, `tools/step/convert_ocp.py` and `tools/record-social.mjs` are adapted copies from `mairisskuja/voron-trident-r2-interactive-manual` at `7c8e868` | a later viewer fix upstream is ported by diffing against that commit. keep changes to these files small so the diff stays readable |
+| the manual, not this page, is the reference for the build | a step never says more than the manual page and the CAD support. differences go in `docs/transcripts/` under "CAD vs manual" |
+| `.claude/` is not in git | a clone has no agent rules, hooks or review setup. the Makefile, `scripts/` and the commit hooks must run without it. `tests/repo-config.test.cjs` fails when one of them names a path under `.claude/` |
+
+## shared memory
+
+the durable record of decisions that a future reader cannot reconstruct from the code. one
+dated line each, newest first.
+
+apply the two-search test: **if a future reader could find it with two greps, leave it out.**
+installed a dep, added a log line, fixed a typo - the diff shows those. what belongs here is
+the decision, the constraint that forced it, the alternative rejected, and the measurement
+nobody will repeat.
+
+- 2026-11-10 - the agent configuration (`.claude/`: rules, hooks, review setup) stays on the
+  machine it is used on and is not published. the checks a clone needs are committed instead:
+  the Makefile, `scripts/` and the two commit hooks. the push-time gate was dropped, and the
+  dependency pin checks it ran moved into `scripts/audit/` so `make preflight` still runs
+  them. owner's call.
+- 2026-11-09 - `dist/` stays out of git although upstream commits it: it is build output, one
+  10 MB model binary per build, and `scripts/audit/check-gitignore-coverage.sh` requires it
+  ignored. publishing therefore needs a build step, and the build needs
+  `build/assembly.json`, which only a machine with the STEP can make. where the page is
+  published and under whose name is not decided: `REPO_URL` and `CANONICAL` in
+  `tools/build-page.cjs` are empty until it is. owner's call.
+- 2026-11-09 - every chapter is a `{chapter, steps}` module in `tools/chapters/`. upstream
+  keeps its first two chapters inside `catalog.cjs` with a chapter-title table beside them.
+  changed so a chapter is one file and its title has one home.
+- 2026-11-09 - built on a plain file copy of the upstream interactive manual at `7c8e868`,
+  not a merge of its history. the merge would have brought the Trident chapters and every
+  10 MB `dist/` blob upstream ever committed. owner's call: copy it in, adapt it minimally.
