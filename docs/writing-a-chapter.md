@@ -19,7 +19,7 @@ the method comes from the VORON Trident R2 interactive manual by Mairis Skuja (I
 | CAD | `build/assembly.json` | 62 MB, query it with node. `{protos, instances: [{proto, name, path: [...product tree], matrix, bbox: [[min], [max]]}]}` |
 | CAD tree | `build/tree.txt` | the whole product tree with instance counts, for orientation |
 
-`source/` and `build/` are not in git. `npm run step` writes `build/assembly.json` from the STEP in `source/`.
+`source/` is in Git LFS: `git lfs pull --exclude=""` downloads the STEP and the manual into it. `build/` is not in git. `npm run step` writes `build/assembly.json` from the STEP in `source/`.
 
 ## the model
 

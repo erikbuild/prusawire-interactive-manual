@@ -22,7 +22,7 @@ model binary). it is an adaptation of the VORON Trident R2 interactive manual by
 
 | fact | consequence |
 |---|---|
-| `source/` is not in git. the STEP is a Fusion export of the Prusawire CAD (236 MB) and only the CAD's owner can produce it | no CI or fresh clone can run `npm run step`. `build/assembly.json` is the hand-off |
+| `source/` is in Git LFS, and `.lfsconfig` leaves pointer files there on a plain clone. the STEP is a Fusion export of the Prusawire CAD (236 MB) that only the CAD's owner can produce, and the chapters are pinned to it | run `git lfs pull --exclude=""` before `npm run step`: a pointer file is not a STEP. a new export replaces the file in the same commit as the chapter picks it needs |
 | a chapter pins itself to the CAD by product-tree names and instance counts | a re-export with renamed or re-nested components stops the build on purpose. fix the chapter's picks. never loosen a count to get a green build |
 | `tools/teardown/` is vendored third-party code (MIT, Jakub Krehel) | keep it byte-identical to its upstream. no house headers, no reformatting |
 | `src/app.js`, `src/page.html`, `src/export-worker.js`, `tools/build-*.cjs`, `tools/snap.cjs`, `tools/simplify-hardware.cjs`, `tools/step/convert_ocp.py` and `tools/record-social.mjs` are adapted copies from `mairisskuja/voron-trident-r2-interactive-manual` at `7c8e868` | a later viewer fix upstream is ported by diffing against that commit. keep changes to these files small so the diff stays readable |
@@ -39,6 +39,12 @@ installed a dep, added a log line, fixed a typo - the diff shows those. what bel
 the decision, the constraint that forced it, the alternative rejected, and the measurement
 nobody will repeat.
 
+- 2026-12-23 - `source/` (the 2026-11-09 STEP export the chapters are pinned to, and the
+  manual PDF, 246 MiB together) is in Git LFS in the public repository, so the export
+  outlives the machines it was on. `.lfsconfig` keeps it out of a plain clone: GitHub Free
+  includes 10 GiB of LFS download a month, charged to the repository owner, about 40 full
+  clones. rejected: keeping it private (Dropbox or a private repository), and downloading it
+  on every clone. owner's call.
 - 2026-12-18 - the site is published at https://erikbuild.github.io/prusawire-interactive-manual/
   from an orphan `gh-pages` branch that `scripts/publish-pages.sh` replaces with one
   force-pushed commit, built and pushed from the machine with the STEP. rejected: a release

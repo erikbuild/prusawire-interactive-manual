@@ -5,6 +5,7 @@
 ### added
 
 - site: `npm run deploy` runs the tests and publishes `dist/` to GitHub Pages at https://erikbuild.github.io/prusawire-interactive-manual/, as the only commit of the `gh-pages` branch. it refuses a working tree with uncommitted changes, and the commit names the commit the site was built from
+- repository: the STEP export the chapters are pinned to and the assembly manual PDF are in `source/` through Git LFS. a plain clone leaves pointer files there, and `git lfs pull --exclude=""` downloads them (246 MiB)
 
 ### changed
 

@@ -33,8 +33,6 @@ REQUIRED=(
   "dist/"
   "build/"
   ".venv/"
-  # the CAD export and the manual
-  "source/"
   # the agent configuration
   ".claude/"
 )

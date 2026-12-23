@@ -45,6 +45,10 @@ scripts/commit-msg text eol=lf
 *.mp4  binary
 *.tgz  binary
 
+# the STEP export and the manual are stored in git lfs. .lfsconfig keeps them
+# out of a plain clone: `git lfs pull --exclude=""` downloads them
+source/** filter=lfs diff=lfs merge=lfs -text
+
 # lockfiles - mark as generated so github collapses diffs
 package-lock.json linguist-generated=true
 uv.lock           linguist-generated=true

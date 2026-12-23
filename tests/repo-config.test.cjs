@@ -1,5 +1,5 @@
-// ABOUTME: Tests the repository's own configuration: the gitignore audit, the commit-msg hook and the hook
-// ABOUTME: installer, and that nothing committed depends on the agent configuration, which is not in git.
+// ABOUTME: Tests the repository's own configuration: the gitignore audit, the commit hooks, the hook installer,
+// ABOUTME: source/ in Git LFS, and that nothing committed depends on the agent configuration, which is not in git.
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -395,4 +395,69 @@ test('the hook installer installs the commit hooks and no other hook', t => {
 
   assert.equal(status, 2, out);
   assert.equal(fs.existsSync(path.join(dir, '.git/hooks/pre-push')), false);
+});
+
+// A git that reads none of the machine's configuration and has Git LFS as its filter, so the LFS tests behave the
+// same everywhere.
+const LFS_GIT_ENV = {
+  ...process.env,
+  GIT_CONFIG_GLOBAL: '/dev/null',
+  GIT_CONFIG_NOSYSTEM: '1',
+  GIT_AUTHOR_NAME: 'test',
+  GIT_AUTHOR_EMAIL: 'test@example.com',
+  GIT_COMMITTER_NAME: 'test',
+  GIT_COMMITTER_EMAIL: 'test@example.com',
+  GIT_CONFIG_COUNT: '4',
+  GIT_CONFIG_KEY_0: 'filter.lfs.clean',
+  GIT_CONFIG_VALUE_0: 'git-lfs clean -- %f',
+  GIT_CONFIG_KEY_1: 'filter.lfs.smudge',
+  GIT_CONFIG_VALUE_1: 'git-lfs smudge -- %f',
+  GIT_CONFIG_KEY_2: 'filter.lfs.process',
+  GIT_CONFIG_VALUE_2: 'git-lfs filter-process',
+  GIT_CONFIG_KEY_3: 'filter.lfs.required',
+  GIT_CONFIG_VALUE_3: 'true'
+};
+const lfsGit = (args, cwd) => execFileSync('git', args, {cwd, env: LFS_GIT_ENV, encoding: 'utf8'});
+
+// The first line of every file Git LFS stores in place of the file itself.
+const LFS_POINTER = /^version https:\/\/git-lfs\.github\.com\/spec\/v1\n/;
+const SOURCE_FILE = 'source/Prusawire Example_Model.step';
+
+// A plain clone of a repository that has this repository's .gitattributes and .lfsconfig and one
+// committed file in source/.
+function cloneOfRepositoryWithSource(t) {
+  const dir = scratch(t);
+  const origin = path.join(dir, 'origin'), clone = path.join(dir, 'clone');
+  lfsGit(['init', '--quiet', origin], dir);
+  for (const name of ['.gitattributes', '.lfsconfig']) fs.copyFileSync(path.join(root, name), path.join(origin, name));
+  fs.mkdirSync(path.join(origin, 'source'));
+  fs.writeFileSync(path.join(origin, SOURCE_FILE), 'a STEP export\n');
+  lfsGit(['add', '--all'], origin);
+  lfsGit(['commit', '--quiet', '-m', 'docs: start'], origin);
+  lfsGit(['clone', '--quiet', origin, clone], dir);
+  return clone;
+}
+
+test('a plain clone leaves the files in source/ as Git LFS pointers', t => {
+  const clone = cloneOfRepositoryWithSource(t);
+
+  assert.match(fs.readFileSync(path.join(clone, SOURCE_FILE), 'utf8'), LFS_POINTER);
+});
+
+test('git lfs pull with an empty exclude brings the files in source/ into a clone', t => {
+  const clone = cloneOfRepositoryWithSource(t);
+
+  lfsGit(['lfs', 'pull', '--exclude='], clone);
+
+  assert.equal(fs.readFileSync(path.join(clone, SOURCE_FILE), 'utf8'), 'a STEP export\n');
+  assert.equal(lfsGit(['status', '--porcelain'], clone), '');
+});
+
+test('this repository keeps the STEP export and the manual in source/ as Git LFS pointers', () => {
+  const tracked = execFileSync('git', ['ls-files', '-z', 'source'], {cwd: root, encoding: 'utf8'}).split('\0').filter(Boolean);
+
+  assert.deepEqual(tracked, ['source/Prusawire 2026.R1_Modeled_Belts.step', 'source/Prusawire_2026.R1_Assembly_Manual.pdf']);
+  for (const file of tracked) {
+    assert.match(execFileSync('git', ['cat-file', '-p', `:${file}`], {cwd: root, encoding: 'utf8'}), LFS_POINTER, file);
+  }
 });

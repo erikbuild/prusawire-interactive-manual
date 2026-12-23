@@ -17,13 +17,14 @@ it is built on the [VORON Trident R2 interactive manual](https://github.com/mair
 
 ## commands
 
-needs Node 24 (pinned in `.node-version`), [uv](https://docs.astral.sh/uv/) for Python 3.12 and native OpenCascade, and Google Chrome for the browser tests.
+needs Node 24 (pinned in `.node-version`), [uv](https://docs.astral.sh/uv/) for Python 3.12 and native OpenCascade, [Git LFS](https://git-lfs.com) for the files in `source/`, and Google Chrome for the browser tests.
 
 | command | does |
 |---|---|
 | `cp npmrc.template .npmrc` | once: npm's install policy for this project (no lifecycle scripts, exact versions, no release younger than 7 days) |
 | `npm ci` | installs the build tools from the lockfile |
 | `npm run setup` | once: a Python environment in `.venv/` with the locked `cadquery-ocp` |
+| `git lfs pull --exclude=""` | once: downloads the STEP and the manual into `source/` (246 MiB). a plain clone leaves pointer files there |
 | `npm run step` | reads the STEP in `source/` into `build/assembly.json` (about 3.5 minutes) |
 | `npm run build` | simplifies the hardware meshes, builds the model and writes `dist/` |
 | `npm run build:all` | `step`, then `build` |
@@ -35,16 +36,16 @@ needs Node 24 (pinned in `.node-version`), [uv](https://docs.astral.sh/uv/) for 
 | `make preflight` | the repository's audits: gitignore coverage, sensitive files and secrets in git, `.env.example`, npm and Python dependency pins |
 | `make install-hooks` | once: installs the two commit hooks |
 
-## the CAD and the manual are not in this repository
+## the CAD and the manual are in Git LFS
 
-`source/` is not in git. the build expects two files there:
+`source/` holds the two files the build reads, stored through [Git LFS](https://git-lfs.com). a plain clone leaves them as small pointer files, because every download counts against the repository owner's LFS bandwidth. `git lfs pull --exclude=""` downloads them (246 MiB).
 
-| file | where it comes from |
+| file | what it is |
 |---|---|
-| `source/Prusawire 2026.R1_Modeled_Belts.step` | the full Prusawire 2026.R1 assembly, exported from Fusion as STEP. 236 MB |
-| `source/Prusawire_2026.R1_Assembly_Manual.pdf` | `Manuals/` in [Positron3D/Prusawire](https://github.com/Positron3D/Prusawire). only chapter authors need it |
+| `source/Prusawire 2026.R1_Modeled_Belts.step` | the full Prusawire 2026.R1 assembly, exported from Fusion as STEP on 2026-11-09. 236 MB. the chapters are pinned to this export |
+| `source/Prusawire_2026.R1_Assembly_Manual.pdf` | from `Manuals/` in [Positron3D/Prusawire](https://github.com/Positron3D/Prusawire). only chapter authors need it |
 
-`build/` and `dist/` are build output and are not in git either. `dist/` is the whole site: `index.html` and one `model-<hash>.bin`. the published copy lives on the `gh-pages` branch, which `npm run deploy` replaces with a single commit on every publish, so the site can only be published from a machine that has the STEP.
+`build/` and `dist/` are build output and are not in git. `dist/` is the whole site: `index.html` and one `model-<hash>.bin`. the published copy lives on the `gh-pages` branch, which `npm run deploy` replaces with a single commit on every publish.
 
 ## environment variables
 

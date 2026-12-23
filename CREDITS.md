@@ -11,6 +11,8 @@ everything this interactive manual shows of the printer comes from the Prusawire
 | the Prusawire 2026.R1 CAD assembly, exported from Fusion as STEP (`Prusawire 2026.R1_Modeled_Belts.step`, 2026-11-09) | all 3D geometry | GPL-3.0 |
 | [Prusawire_2026.R1_Assembly_Manual.pdf](https://github.com/Positron3D/Prusawire/blob/main/Manuals/Prusawire_2026.R1_Assembly_Manual.pdf), "updated 2026-07-28", from [Positron3D/Prusawire](https://github.com/Positron3D/Prusawire) at commit [`e5ca1ce`](https://github.com/Positron3D/Prusawire/tree/e5ca1ce3add16f1866977fa7bed7b01c3271de59) | step order, step titles, instructions and tips (adapted) | GPL-3.0 |
 
+both files are kept unchanged in `source/` of this repository, under the same license.
+
 the Prusawire README credits the people and projects the printer itself builds on, among them Prusa Research (Prusa i3) and Voron Design (Switchwire).
 
 ### what this project changed

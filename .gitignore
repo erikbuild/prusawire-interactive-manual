@@ -32,10 +32,6 @@ dist/
 build/
 .venv/
 
-# ── cad and manual sources ──
-# the STEP export is 236 MB and the manual PDF belongs to the Prusawire repo
-source/
-
 # ── local state ──
 # the agent configuration (rules, hooks, review setup) stays on the machine it is used on
 .claude/
