@@ -41,5 +41,7 @@ which an extra is.
 - [x] `npm run build` (the model file is unchanged, `model-ab74183f0a.bin`), `npm test` 92 of 92,
       `make preflight` clean
 - [x] `docs/CHANGELOG.md`, the known issue in `plans/2026-11-09_prusawire-interactive-manual.md`
-- [ ] publish: `npm run deploy` after the commit, so the live parts list shows the fix
-- [ ] Erik commits
+- [x] Erik commits: approved, `93546a7` on `main`, pushed
+- [x] publish: `npm run deploy` (92 of 92), the site built from `93546a7`. the live page is
+      byte-identical to `dist/index.html`, and its parts list in headless Chrome shows the
+      threadlocker, the optional tape and the XZ alignment tool once each, no page errors
