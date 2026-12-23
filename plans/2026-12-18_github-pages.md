@@ -34,10 +34,14 @@ and the repository `erikbuild/prusawire-interactive-manual` becomes public.
       export Erik copied into `source/` builds: 1,600 unique solids, 2,790 instances, 193 steps,
       `dist/model-ab74183f0a.bin` 10.36 MB. `npm test` 83 of 83, `make preflight` clean. built
       with Node 26.13.0: the pinned Node 24 is not installed on this Mac
-- [ ] Erik commits
-- [ ] make the repository public and set its homepage
-- [ ] `npm run deploy`, then turn on Pages from `gh-pages` (the branch has to exist first)
-- [ ] check the live page and its model file over https
+- [x] Erik commits: approved, committed as `c197898`, fast-forwarded onto `main` and pushed
+- [x] make the repository public and set its homepage
+- [x] `npm run deploy`, then turn on Pages from `gh-pages`. GitHub turned Pages on by itself when
+      the branch arrived in the public repository: source `gh-pages` at `/`, HTTPS enforced
+- [x] check the live page and its model file over https. both are byte-identical to `dist/`.
+      Pages serves the already-gzipped model file with `content-encoding: gzip` on top, the
+      browser removes that layer and the page decompresses the file itself. in headless Chrome
+      the live page loads and draws the model, shows 193 steps, opens `#feet-tnuts`, no errors
 
 ## open for Erik
 
