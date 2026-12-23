@@ -42,5 +42,5 @@ to is kept with them and any machine can run the whole build.
 
 | issue | consequence |
 |---|---|
-| the pre-commit hook's large-file check warns about files in LFS | a misleading "consider git lfs" warning on a commit that changes `source/`. the check would have to ask `git check-attr filter` first |
+| the pre-commit hook's large-file check warns about files in LFS | a misleading "consider git lfs" warning on a commit that changes `source/`. fixed: the check measures the staged blob, see `plans/2026-12-23_lfs-size-warning.md` |
 | the hook's secret scan and the history audit read the LFS pointer, not the file | the STEP and the PDF are not scanned for secrets. both are published CAD and documentation |

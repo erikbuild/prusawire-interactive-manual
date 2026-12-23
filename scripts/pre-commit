@@ -131,14 +131,14 @@ for file in "${STAGED[@]}"; do
     fi
 done
 
-# 3. large files (>2 mb)
+# 3. large files (>2 mb), measured in the index like the scan above: that is
+#    what the commit holds, and a file stored in git lfs is staged as its small
+#    pointer. an entry that is not a file, such as a submodule, counts as 0
 for file in "${STAGED[@]}"; do
-    if [ -f "$file" ]; then
-        SIZE=$(wc -c < "$file" 2>/dev/null || echo 0)
-        if [ "$SIZE" -gt "$MAX_FILE_BYTES" ]; then
-            SIZE_MB=$(( (SIZE + 1048575) / 1048576 ))
-            warn "$file is ${SIZE_MB} mb. consider git lfs or .gitignore"
-        fi
+    SIZE=$(git cat-file -s ":0:$file" 2>/dev/null || echo 0)
+    if [ "$SIZE" -gt "$MAX_FILE_BYTES" ]; then
+        SIZE_MB=$(( (SIZE + 1048575) / 1048576 ))
+        warn "$file is ${SIZE_MB} mb. consider git lfs or .gitignore"
     fi
 done
 

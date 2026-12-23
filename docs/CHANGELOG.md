@@ -14,6 +14,7 @@
 ### fixed
 
 - build: `npm run step` creates the folder of its output, so it runs on a fresh clone. it stopped with `FileNotFoundError` when `build/` did not exist yet
+- repository: the pre-commit hook measures a staged file's size in the index, where its other checks read it. a file stored in Git LFS no longer draws the large-file warning, and a file staged large and shrunk in the working tree afterwards still does
 
 ## 2026-11-10
 

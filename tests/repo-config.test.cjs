@@ -461,3 +461,41 @@ test('this repository keeps the STEP export and the manual in source/ as Git LFS
     assert.match(execFileSync('git', ['cat-file', '-p', `:${file}`], {cwd: root, encoding: 'utf8'}), LFS_POINTER, file);
   }
 });
+
+// Content over the pre-commit hook's 2 MB limit, and content well under it.
+const THREE_MB = 'x'.repeat(3 * 1024 * 1024);
+const LARGE_FILE_WARNING = /consider git lfs/;
+
+test('pre-commit warns about a staged file over 2 mb', t => {
+  const dir = repositoryWithScripts(t);
+  stage(dir, {'assets/big.bin': THREE_MB});
+
+  const {status, out} = run('scripts/pre-commit', [], dir);
+
+  assert.equal(status, 0, out);
+  assert.match(out, /assets\/big\.bin is 3 mb\. consider git lfs/);
+});
+
+test('pre-commit does not warn about a large file stored in git lfs', t => {
+  const dir = repositoryWithScripts(t);
+  fs.writeFileSync(path.join(dir, '.gitattributes'), 'source/** filter=lfs diff=lfs merge=lfs -text\n');
+  fs.mkdirSync(path.join(dir, 'source'));
+  fs.writeFileSync(path.join(dir, SOURCE_FILE), THREE_MB);
+  lfsGit(['add', '--all'], dir);
+
+  const {status, out} = run('scripts/pre-commit', [], dir);
+
+  assert.equal(status, 0, out);
+  assert.doesNotMatch(out, LARGE_FILE_WARNING);
+});
+
+test('pre-commit measures a file as it is staged, not as it is in the working tree', t => {
+  const dir = repositoryWithScripts(t);
+  stage(dir, {'assets/big.bin': THREE_MB});
+  fs.writeFileSync(path.join(dir, 'assets/big.bin'), 'small now\n');
+
+  const {status, out} = run('scripts/pre-commit', [], dir);
+
+  assert.equal(status, 0, out);
+  assert.match(out, /assets\/big\.bin is 3 mb\. consider git lfs/);
+});
