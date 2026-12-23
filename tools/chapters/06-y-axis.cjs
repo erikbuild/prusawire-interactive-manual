@@ -107,7 +107,7 @@ module.exports = {
           {kind: 'tip', title: 'Threadlocker', text: 'We suggest applying a small drop of blue threadlocker (Loctite 242) to the set screws.'},
           {kind: 'warn', title: 'Flat of the shaft', text: 'Be sure that one set screw aligns against the flat part of the motor shaft!'}
         ],
-        extras: [{name: 'Y alignment tool', qty: 1, kind: 'tool'}, {name: 'M3x30 SHCS', qty: 1, kind: 'bolt'}, {name: 'Blue threadlocker (Loctite 242)', qty: 1, kind: 'misc'}]
+        extras: [{name: 'Y alignment tool', qty: 1, kind: 'tool', reused: true}, {name: 'M3x30 SHCS', qty: 1, kind: 'bolt'}, {name: 'Blue threadlocker (Loctite 242)', qty: 1, kind: 'misc', reused: true}]
       },
       {
         id: 'y-motor-bracket', section: MOUNT, title: 'Motor in the bracket', pages: [71],
@@ -220,7 +220,7 @@ module.exports = {
           HOLDER_VARIANTS,
           {kind: 'tip', title: 'Tip', text: 'The two square nuts inserted through the bottom of the y_rod_holder_rear may be prone to falling out depending on part tolerances. A small piece of tape can be used to temporarily retain them until the next step!'}
         ],
-        extras: [{name: 'Tape (optional)', qty: 1, kind: 'misc'}]
+        extras: [{name: 'Tape (optional)', qty: 1, kind: 'misc', reused: true}]
       },
       {
         id: 'y-rod-bl-clamp', section: ROD_BL, title: 'Clamp screw', pages: [87],
@@ -243,7 +243,7 @@ module.exports = {
           'Repeat the steps just shown for the back right Y rod holder. The parts are mirrored, but otherwise identical.',
           'Insert three M3 square nuts and install an M3x10 SHCS loosely in the clamp.'
         ],
-        extras: [{name: 'Tape (optional)', qty: 1, kind: 'misc'}]
+        extras: [{name: 'Tape (optional)', qty: 1, kind: 'misc', reused: true}]
       },
       {
         id: 'y-rod-br-mount', section: ROD_BR, title: 'Mount on the rear frame', pages: [89],

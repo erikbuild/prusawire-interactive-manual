@@ -15,6 +15,7 @@
 
 - build: `npm run step` creates the folder of its output, so it runs on a fresh clone. it stopped with `FileNotFoundError` when `build/` did not exist yet
 - repository: the pre-commit hook measures a staged file's size in the index, where its other checks read it. a file stored in Git LFS no longer draws the large-file warning, and a file staged large and shrunk in the working tree afterwards still does
+- parts list: a tool or supply that several steps use is counted once, at the most one step needs, instead of once per step. the blue threadlocker showed 3, the optional tape and the XZ alignment tool 2 each. a chapter marks such an item `reused: true` in `extras`
 
 ## 2026-11-10
 

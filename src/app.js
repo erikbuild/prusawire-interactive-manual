@@ -834,7 +834,8 @@ function renderBom() {
   for (const st of steps) for (const x of st.extras || []) {
     const key = `${x.name}\u0000undrawn`;
     if (!rows.has(key)) rows.set(key, {name: x.name, kind: x.kind || 'bolt', n: 0, undrawn: true});
-    rows.get(key).n += x.qty;
+    // a tool or supply used again in later steps counts once, at the most one step needs
+    rows.get(key).n = x.reused ? Math.max(rows.get(key).n, x.qty) : rows.get(key).n + x.qty;
   }
   const sorted = [...rows.values()].sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) || a.name.localeCompare(b.name));
   $('bom').innerHTML = `<table><thead><tr><th>Item</th><th>Qty</th></tr></thead><tbody>${sorted.map(r => `<tr class="k-${r.kind}"><td>${escapeHtml(r.name)}${r.undrawn ? INFO_UNDRAWN : ''}</td><td>${r.n}</td></tr>`).join('')}</tbody></table>`;

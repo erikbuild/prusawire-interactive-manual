@@ -1,5 +1,5 @@
 // ABOUTME: Checks the built model (build/model.json) against the structure of the assembly manual:
-// ABOUTME: chapters and their page ranges, step ids, part kinds, parents, the final step, and a travel path.
+// ABOUTME: chapters and their page ranges, step ids, part kinds, non-CAD items, parents, the final step, a travel path.
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -50,6 +50,17 @@ test('every part has a kind the parts list can name', () => {
   const unknown = parts.filter(p => !kinds[p.kind]);
 
   assert.deepEqual(unknown.map(p => `${p.id}: ${p.kind}`), []);
+});
+
+test('every step that names an item not in the CAD agrees on whether it is reused', () => {
+  // The parts list keys these items by name and counts a reused one differently.
+  const reused = new Map(), disagreeing = new Set();
+  for (const s of model.steps) for (const x of s.extras || []) {
+    if (reused.has(x.name) && reused.get(x.name) !== !!x.reused) disagreeing.add(x.name);
+    reused.set(x.name, !!x.reused);
+  }
+
+  assert.deepEqual([...disagreeing], []);
 });
 
 test('a part joins the build no earlier than the part that carries it', () => {

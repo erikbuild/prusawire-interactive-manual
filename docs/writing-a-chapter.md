@@ -117,7 +117,7 @@ two files.
   movers: [...auto(...), ...move(...)],
   text: ['Imperative sentences, one action each. Quantities and hardware as in the manual.'],
   notes: [{kind: 'tip' | 'warn' | 'check', title, text, link}],
-  extras: [{name, qty, kind}]    // items used but not in the CAD: tape, zip ties, tools, wires
+  extras: [{name, qty, kind, reused}]  // items used but not in the CAD: tape, zip ties, tools, wires. reused: true for a tool or supply used again in later steps
 }
 ```
 
@@ -127,6 +127,7 @@ two files.
 - **moving a built part again on the bench:** the same `again` movers in a bench step, for example an extrusion that already carries one block sliding into the other. the part stays off the printer until an `again` move outside a bench step carries it there
 - **a parent and its child in one step:** when both are movers in different phases, the child drifts by the parent's vector during the parent's phase. put them in separate steps, or move only the parent
 - **movers:** `phase` orders the motion, phase 0 first. `gap` staggers the parts within a phase. a vector is the offset the part starts from, in mm: about 30-80 for small parts and 100-300 for large ones. the direction is the way the part is put on in reality: a screw comes from its head side, a part that slides on comes along the rod or the slot
+- **extras in the parts list:** the parts list adds up the `qty` of an extra over the steps that name it. an extra marked `reused` counts once, at the largest `qty` one step gives it. every step that names an extra marks it the same way: `tests/model.test.cjs` checks it
 - **granularity:** about one step per instruction page, more when a page has several numbered views that add different parts. merge pages that repeat. keep `pages` complete. title pages, overview pages and parts tables are not steps of their own
 - **text voice:** plain and direct, like the manual. `text` is short imperative sentences. `notes` are the manual's orange-headed tips, nearly verbatim, with the title in sentence case and the manual's links kept
 - **steps with nothing to draw** (belt routing, wiring, software), where the CAD has no geometry to move: an informational step with `movers: []` and `focus` on the parts involved. the text says what to do, the notes carry the manual's warnings verbatim and its links

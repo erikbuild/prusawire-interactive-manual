@@ -122,7 +122,7 @@ module.exports = {
             {kind: 'tip', title: 'Threadlocker', text: 'We suggest applying a small drop of blue threadlocker (Loctite 242) to the set screws.'},
             {kind: 'warn', title: 'Flat of the shaft', text: 'Be sure that one set screw aligns against the flat part of the motor shaft!'}
           ],
-          extras: [{name: 'XZ alignment tool', qty: 1, kind: 'tool'}, {name: 'Blue threadlocker (Loctite 242)', qty: 1, kind: 'misc'}]
+          extras: [{name: 'XZ alignment tool', qty: 1, kind: 'tool', reused: true}, {name: 'Blue threadlocker (Loctite 242)', qty: 1, kind: 'misc', reused: true}]
         }),
         step('mount-b', 'Motor mount B', [p + 2], [125, 22], {
           bench: [h.motor], movers: move(h.mountB, [0, 50, 0]),

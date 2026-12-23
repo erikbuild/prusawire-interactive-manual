@@ -4,6 +4,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const {serve, launch, sleep} = require('./support/browser.cjs');
 const {decode, inkedPixels} = require('./support/png.cjs');
@@ -114,4 +115,60 @@ test('a sub-assembly moved again on the bench stays off the printer until a step
 
   assert.equal(beforeCarried, false, `${part.name} is on the printer in ${before.id}, before ${carrying.id} carries it there`);
   assert.equal(whenCarried, true, `${part.name} is not shown in ${carrying.id}, which carries it onto the printer`);
+});
+
+// The rows of the parts list for items that are not in the CAD, as a map from name to quantity.
+async function undrawnRows(page) {
+  return new Map(await page.evaluate(`[...document.querySelectorAll('#bom tbody tr')]
+    .filter(tr => tr.cells[0].querySelector('.info'))
+    .map(tr => [tr.cells[0].firstChild.textContent, Number(tr.cells[1].textContent)])`));
+}
+
+// The model description that the built page carries inline.
+const MODEL_META = /(<script type="application\/json" id="model-meta">)([\s\S]*?)(<\/script>)/;
+
+// Serves a copy of the built page whose model description `change` has edited, beside the built
+// model file. Resolves to its address.
+async function serveChangedPage(t, change) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'e2e-page-'));
+  t.after(() => fs.rmSync(dir, {recursive: true, force: true}));
+  const html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
+  const meta = JSON.parse(html.match(MODEL_META)[2]);
+  change(meta);
+  const changedMeta = JSON.stringify(meta).replace(/</g, '\\u003c');
+  fs.writeFileSync(path.join(dir, 'index.html'), html.replace(MODEL_META, (_, open, __, close) => open + changedMeta + close));
+  for (const file of fs.readdirSync(dist).filter(name => name.endsWith('.bin'))) fs.symlinkSync(path.join(dist, file), path.join(dir, file));
+  const changed = await serve(dir);
+  t.after(() => changed.close());
+  return changed.url;
+}
+
+test('the parts list counts a tool or supply that several steps use once', async () => {
+  const page = await browser.open(site.url);
+  await page.waitFor(LOADED);
+
+  const rows = await undrawnRows(page);
+
+  assert.equal(rows.get('Blue threadlocker (Loctite 242)'), 1);
+  assert.equal(rows.get('Tape (optional)'), 1);
+  assert.equal(rows.get('XZ alignment tool'), 1);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('the parts list adds up an item each step uses up, and counts a reused item at the most one step needs', async t => {
+  const url = await serveChangedPage(t, meta => {
+    const [first, second] = meta.steps;
+    first.extras = [...(first.extras || []), {name: 'Zip tie', qty: 2, kind: 'misc'}, {name: 'Test jig', qty: 1, kind: 'tool', reused: true}];
+    second.extras = [...(second.extras || []), {name: 'Zip tie', qty: 3, kind: 'misc'}, {name: 'Test jig', qty: 2, kind: 'tool', reused: true}];
+  });
+  const page = await browser.open(url);
+  await page.waitFor(LOADED);
+
+  const rows = await undrawnRows(page);
+
+  assert.equal(rows.get('Zip tie'), 5);
+  assert.equal(rows.get('Test jig'), 2);
+  assert.deepEqual(page.errors, []);
+  await page.close();
 });

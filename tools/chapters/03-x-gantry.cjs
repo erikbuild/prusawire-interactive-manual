@@ -172,7 +172,7 @@ module.exports = {
           {kind: 'warn', title: 'Tip', text: 'Do not let the MGN12H Linear Rail Carriage slide off the end of the rail, or you will risk losing all the ball bearings inside! Temporarily secure the rail carriage towards the center of the linear rail with a piece of tape.'},
           {kind: 'tip', title: 'Positioning', text: 'Use the mgn12_rail_guide_x2 to center the MGN12 Rail against the 2020 extrusion profile. The rail should be centered in between the two ends of the extrusion both horizontally (left and right) as well as vertically (up and down).'}
         ],
-        extras: [{name: 'MGN12 rail guide', qty: 2, kind: 'tool'}, {name: 'Piece of tape', qty: 1, kind: 'misc'}]
+        extras: [{name: 'MGN12 rail guide', qty: 2, kind: 'tool', reused: true}, {name: 'Piece of tape', qty: 1, kind: 'misc'}]
       },
       {
         id: 'xg-rail-screws', section: 'Linear Rail', title: 'M3x8 SHCS', pages: [38],
