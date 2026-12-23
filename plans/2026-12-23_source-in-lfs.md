@@ -28,9 +28,15 @@ to is kept with them and any machine can run the whole build.
 - [x] `README.md`, `AGENTS.md`, `CREDITS.md`, `docs/CHANGELOG.md`, `docs/writing-a-chapter.md`
 - [x] `npm test` 86 of 86, `make preflight` clean. the pre-commit hook passes, with the two
       large-file warnings recorded below
-- [ ] Erik approves the commit and push
-- [ ] after the push: a fresh clone from GitHub gets pointers, `git lfs pull --exclude=""` brings
-      files whose sha256 matches the local ones
+- [x] Erik approves the commit and push: `d0ab3d2`, 258 MB uploaded to LFS
+- [x] after the push: a fresh clone from GitHub gets pointers of 134 and 133 bytes, and
+      `git lfs pull --exclude=""` brings both files in 12 s, sha256 equal to their LFS ids
+      (`f438fdf1…` the STEP, `25c5545b…` the PDF), working tree clean
+- [x] found on the way: `git switch main` from the branch went through the old `main`, where
+      `source/` was untracked. git removed the files, and the fast-forward wrote them back as
+      pointers because of `fetchexclude`, here on the machine that has them. the objects were
+      in `.git/lfs/objects`, and `git lfs pull --exclude=""` restored both with matching sha256.
+      `AGENTS.md` and `README.md` say so
 
 ## known issues, not fixed
 

@@ -38,7 +38,7 @@ needs Node 24 (pinned in `.node-version`), [uv](https://docs.astral.sh/uv/) for 
 
 ## the CAD and the manual are in Git LFS
 
-`source/` holds the two files the build reads, stored through [Git LFS](https://git-lfs.com). a plain clone leaves them as small pointer files, because every download counts against the repository owner's LFS bandwidth. `git lfs pull --exclude=""` downloads them (246 MiB).
+`source/` holds the two files the build reads, stored through [Git LFS](https://git-lfs.com). a plain clone leaves them as small pointer files, because every download counts against the repository owner's LFS bandwidth, and so does a checkout that writes them again, such as a switch to an older commit and back. `git lfs pull --exclude=""` downloads them (246 MiB), or restores them from the local LFS store.
 
 | file | what it is |
 |---|---|
