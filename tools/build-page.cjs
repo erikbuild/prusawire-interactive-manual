@@ -16,8 +16,8 @@ const dataUri = (file, type) => `data:${type};base64,` + fs.readFileSync(path.jo
 
 // Where the source lives and where the page is published. An empty value leaves its links
 // out of the page.
-const REPO_URL = '';
-const CANONICAL = '';
+const REPO_URL = 'https://github.com/erikbuild/prusawire-interactive-manual';
+const CANONICAL = 'https://erikbuild.github.io/prusawire-interactive-manual/';
 
 const model = JSON.parse(read('build/model.json'));
 const bin = read('build/model.bin.gz.b64');

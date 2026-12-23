@@ -1,5 +1,19 @@
 # changelog
 
+## 2026-12-23
+
+### added
+
+- site: `npm run deploy` runs the tests and publishes `dist/` to GitHub Pages at https://erikbuild.github.io/prusawire-interactive-manual/, as the only commit of the `gh-pages` branch. it refuses a working tree with uncommitted changes, and the commit names the commit the site was built from
+
+### changed
+
+- page: the source and issue links point to https://github.com/erikbuild/prusawire-interactive-manual, and the page names its Pages address as canonical
+
+### fixed
+
+- build: `npm run step` creates the folder of its output, so it runs on a fresh clone. it stopped with `FileNotFoundError` when `build/` did not exist yet
+
 ## 2026-11-10
 
 ### added

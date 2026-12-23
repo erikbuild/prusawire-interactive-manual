@@ -8,7 +8,7 @@
 # A STEP can reuse definitions (one screw body placed many times), so
 # meshing each definition once keeps this fast and small.
 # Usage: .venv/bin/python tools/step/convert_ocp.py <file.step> build/assembly.json [deflection=0.2] [angle=0.5]
-import json, sys, time
+import json, os, sys, time
 from OCP.STEPCAFControl import STEPCAFControl_Reader
 from OCP.TDocStd import TDocStd_Document
 from OCP.TCollection import TCollection_ExtendedString
@@ -109,5 +109,6 @@ for i in range(1, roots.Length() + 1):
     walk(r, TopLoc_Location(), [name_of(r)])
 
 tris = sum(len(p['index']) // 3 for p in protos)
+os.makedirs(os.path.dirname(out) or '.', exist_ok=True)
 json.dump({'protos': protos, 'instances': instances}, open(out, 'w'), separators=(',', ':'))
 print(f'{len(protos)} unique solids ({tris} triangles), {len(instances)} instances, {time.time() - t0:.0f} s -> {out}', file=sys.stderr)

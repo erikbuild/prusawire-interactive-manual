@@ -8,6 +8,7 @@ it is built on the [VORON Trident R2 interactive manual](https://github.com/mair
 
 | what | where |
 |---|---|
+| this interactive manual | https://erikbuild.github.io/prusawire-interactive-manual/ |
 | Prusawire (printer, CAD, manual) | https://github.com/Positron3D/Prusawire |
 | Prusawire documentation | https://prusawire.positron3d.com |
 | build help | the Positron 3D Discord, `#prusawire-questions`: https://discord.gg/positron |
@@ -28,6 +29,7 @@ needs Node 24 (pinned in `.node-version`), [uv](https://docs.astral.sh/uv/) for 
 | `npm run build:all` | `step`, then `build` |
 | `npm run serve` | serves `dist/` at http://localhost:8766/ |
 | `npm test` | catalog tests, checks of the built model, and a walk through every step in headless Chrome. needs `npm run build` first |
+| `npm run deploy` | `npm test`, then publishes `dist/` to GitHub Pages as the only commit of the `gh-pages` branch. refuses uncommitted changes |
 | `make test` | the same suite through the Makefile |
 | `node tools/snap.cjs <step id, number, section or chapter>` | renders steps to PNG without a browser, for checking |
 | `make preflight` | the repository's audits: gitignore coverage, sensitive files and secrets in git, `.env.example`, npm and Python dependency pins |
@@ -42,7 +44,7 @@ needs Node 24 (pinned in `.node-version`), [uv](https://docs.astral.sh/uv/) for 
 | `source/Prusawire 2026.R1_Modeled_Belts.step` | the full Prusawire 2026.R1 assembly, exported from Fusion as STEP. 236 MB |
 | `source/Prusawire_2026.R1_Assembly_Manual.pdf` | `Manuals/` in [Positron3D/Prusawire](https://github.com/Positron3D/Prusawire). only chapter authors need it |
 
-`build/` and `dist/` are build output and are not in git either. `dist/` is the whole site: `index.html` and one `model-<hash>.bin`.
+`build/` and `dist/` are build output and are not in git either. `dist/` is the whole site: `index.html` and one `model-<hash>.bin`. the published copy lives on the `gh-pages` branch, which `npm run deploy` replaces with a single commit on every publish, so the site can only be published from a machine that has the STEP.
 
 ## environment variables
 
@@ -68,7 +70,7 @@ needs Node 24 (pinned in `.node-version`), [uv](https://docs.astral.sh/uv/) for 
 | `tools/teardown/` | the hidden-line renderer used for exports (MIT, Jakub Krehel) |
 | `src/` | the page: template, viewer, export worker |
 | `tests/` | the test suite and its fixtures |
-| `scripts/` | the commit hooks and the audits behind `make preflight` |
+| `scripts/` | the commit hooks, the audits behind `make preflight`, and the publish to GitHub Pages |
 | `AGENTS.md` | notes for coding agents: what the code does not say, and the record of decisions |
 | `plans/` | implementation plans |
 

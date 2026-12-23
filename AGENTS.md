@@ -15,7 +15,8 @@ model binary). it is an adaptation of the VORON Trident R2 interactive manual by
 |---|---|---|---|
 | `.` | interactive manual | node 24 (commonjs build tools), python 3.12 through uv (STEP reader), three.js in the browser | the build tools, the chapters and the page |
 
-- there are no deployment manifests: `dist/` is a static site
+- there are no deployment manifests: `dist/` is a static site, published to GitHub Pages from
+  the `gh-pages` branch by `npm run deploy`
 
 ## what the code does not say
 
@@ -38,6 +39,13 @@ installed a dep, added a log line, fixed a typo - the diff shows those. what bel
 the decision, the constraint that forced it, the alternative rejected, and the measurement
 nobody will repeat.
 
+- 2026-12-18 - the site is published at https://erikbuild.github.io/prusawire-interactive-manual/
+  from an orphan `gh-pages` branch that `scripts/publish-pages.sh` replaces with one
+  force-pushed commit, built and pushed from the machine with the STEP. rejected: a release
+  asset deployed by an Actions workflow, which keeps built files off every branch but adds a
+  workflow and a release per publish. the repository is made public. the 2026-07-15 STEP
+  export (417 MB, 2,156 unique solids, 4,140 instances) is not the export the chapters are
+  pinned to and stops the build in chapter 03. owner's call.
 - 2026-11-10 - the agent configuration (`.claude/`: rules, hooks, review setup) stays on the
   machine it is used on and is not published. the checks a clone needs are committed instead:
   the Makefile, `scripts/` and the two commit hooks. the push-time gate was dropped, and the
