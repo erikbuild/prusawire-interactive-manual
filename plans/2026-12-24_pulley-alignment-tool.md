@@ -85,5 +85,10 @@ last step's count take the XZ tool (borrowed twice) and the M3x30 SHCS (three ti
       was 10.36), `npm test` 125 of 125 with the walk through all 193 steps, `make preflight`
       clean. in the built page the three steps list the tool, the screw, the pulley and the
       threadlocker, and the step after `xz-x-pulley` shows no tool
-- [ ] Erik commits
-- [ ] publish: `npm run deploy`, the live page checked
+- [x] Erik commits: approved, `9e4baa1` on `main`, pushed
+- [x] publish: `npm run deploy` (125 of 125), the site built from `9e4baa1`. the live page and
+      the live model file are byte-identical to `dist/`. in headless Chrome on the live page the
+      XZ tool is drawn in `xz-x-pulley` and `xz-z-pulley` and not in `xz-x-mount-b`, the Y tool
+      in `y-motor-pulley` and not in `y-motor-bracket` or on the front page. each pulley step
+      lists the tool, the M3x30 SHCS, the pulley and the threadlocker. the parts list has one XZ
+      tool, one Y tool and 23 M3x30 SHCS as drawn items. no page errors
