@@ -53,5 +53,10 @@ passing before the change, a guard for it:
 - [x] `npm run build:page` (the model file is unchanged, `model-ab74183f0a.bin`), `npm test` 104 of
       104, `make preflight` clean. screenshots of the front page with Reduce motion on, 1400 px
       desktop and 390 px phone: the assembled printer from the front right, Spacing 0%
-- [ ] Erik commits
-- [ ] publish: `npm run deploy`, the live page checked
+- [x] Erik commits: approved, `6e7fcd2` on `main`, pushed
+- [x] publish: `npm run deploy` (104 of 104), the site built from `6e7fcd2`. the live page is
+      byte-identical to `dist/index.html`. in headless Chrome on the live page: with the system
+      set to reduce, Spacing is 0 well past the loop's rest and the button is pressed. the button
+      off starts the loop from 0, the button on again puts it back at 0. with no preference, the
+      system turning reduce on under the running loop puts Spacing at 0 and turns the switch and
+      the button on. no page errors
