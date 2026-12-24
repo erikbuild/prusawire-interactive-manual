@@ -66,7 +66,7 @@ places where the Prusawire 2026.R1 assembly manual ("updated 2026-07-28") disagr
 - the CAD stacks all four Z idler block variants in one place under one name. the app draws the one lettered "R1 D10mm MK4", like the single X block
 - each pulley step has a tip that describes the drawing: "The arrow beside the X (Z) on the tool points at the notch." it is not in the manual's text. keep or drop?
 - pp. 43, 49 and 70 put the alignment tool on before the pulley. in the CAD the pulley's flanges are 13.9 mm wide and the tool's lip leaves 12.6 mm, so the pulley cannot pass the lip going straight down the shaft. is the tool meant to go on loosely, or after the pulley?
-- pp. 49 and 70 draw the tool on the screw hole left of the motor's connector side. does it matter which of the four holes is used? the app uses another one on the X and Z motors, so that the mark in use shows
+- seen from the end of the shaft with the connector down, pp. 49 and 70 draw the tool on the upper left screw hole. does it matter which of the four holes is used? the app uses the upper right one on the Z motor, so that the Z mark shows
 
 ### y axis and heatbed (pp. 67-101)
 

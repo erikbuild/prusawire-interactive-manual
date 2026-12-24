@@ -31,7 +31,7 @@ draw the tool and its screw, and work the position out from the geometry.
 
 | decision | reason |
 |---|---|
-| which of the motor's four screw holes | all four fit. Y: the hole the page draws it on, left of the connector's side (`+x, +y`), and the step is seen as p.70 sees it. X and Z: the page's hole would turn the Z mark toward the floor, because the app draws these motors lying as in the CAD. the hole above the shaft on the side of the printer's middle is used, which turns the mark in use up |
+| which of the motor's four screw holes | all four fit. seen from the end of the shaft with the connector down: Y is on the upper left hole (`+x, +y`), as p.70 draws it, and the step is seen as p.70 sees it. X is on the upper left hole, one of the two that fit p.43, which hides the connector. Z: the upper left hole of p.49 would turn the Z mark toward the floor, because the app draws these motors lying as in the CAD, so the upper right one is used. on X and Z that is the hole above the shaft on the side of the printer's middle, and it turns the mark in use up |
 | the tool and the screw are children of the motor | they sit on it. the step after has the motor on the bench again, so the rule "only in the step that moves it" is what keeps them out |
 | the pulley still comes straight down the shaft, as the pages draw it | with the tool on, the CAD's flange is 0.64 mm wider than the lip leaves, so the pulley passes through the lip on its way. recorded in the transcripts and asked in `docs/manual-findings.md` |
 | the screw is an M3x30 SHCS the CAD already has | X and Z: one of the motor's own two, as the app already assumes (the p.40 table lists four). Y: the p.69 table has none, so the step borrows the X motor's |

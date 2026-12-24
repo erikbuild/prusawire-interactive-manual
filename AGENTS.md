@@ -43,10 +43,10 @@ nobody will repeat.
   steps, though the CAD has them lying on the bed: the one place where a part is drawn
   somewhere the CAD does not have it. the place comes from the tool's screw hole, the motor's
   screw hole and the shaft, and `tests/model.test.cjs` checks it against the motor and the
-  CAD's pulley (the lip of the notch sits in the middle of the teeth to 0.1 mm). on the X and
-  Z motors the tool is on the hole that turns the mark in use up, not the hole p.49 draws
-  against the motor's connector. rejected: waiting for a CAD export with the tools on the
-  motors. owner's call.
+  CAD's pulley (the lip of the notch sits in the middle of the teeth to 0.1 mm). on the Z
+  motor the tool is on the hole that turns the Z mark up: seen from the end of the shaft with
+  the connector down, the upper right one, not the upper left one p.49 draws. rejected:
+  waiting for a CAD export with the tools on the motors. owner's call.
 - 2026-12-23 - `source/` (the 2026-11-09 STEP export the chapters are pinned to, and the
   manual PDF, 246 MiB together) is in Git LFS in the public repository, so the export
   outlives the machines it was on. `.lfsconfig` keeps it out of a plain clone: GitHub Free
