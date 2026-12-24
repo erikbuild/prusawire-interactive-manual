@@ -51,6 +51,41 @@ test('add records the part and refuses a missing instance', () => {
   assert.throws(() => add('ghost', 'Ghost', [undefined], 'misc'), /ghost: missing instance/);
 });
 
+test('a temporary part borrows its instances: free still offers them', () => {
+  const {add, free, parts} = catalog.helpers(assembly());
+
+  add('holding-screw', 'M3x10 SHCS', SCREW_IN_BRACKET, 'bolt', {temporary: true});
+
+  assert.deepEqual(free(/M3x10 SHCS/), [SCREW_IN_BRACKET, SCREW_IN_PLATE]);
+  assert.deepEqual(parts, [{id: 'holding-screw', name: 'M3x10 SHCS', inst: [SCREW_IN_BRACKET], kind: 'bolt', temporary: true}]);
+});
+
+test('placement is the move that carries one frame onto another', () => {
+  const {placement} = catalog.helpers(assembly());
+  // Moves a 3x4 matrix's point, rounded to a thousandth.
+  const moved = (m, [x, y, z]) => [0, 4, 8].map(r => +(m[r] * x + m[r + 1] * y + m[r + 2] * z + m[r + 3]).toFixed(3) + 0);
+
+  // From a frame at the origin with its axis up z and its turn fixed along x, to a frame at
+  // (10, 0, 0) with its axis along y and its turn fixed along z.
+  const m = placement({at: [0, 0, 0], up: [0, 0, 5], toward: [3, 0, 0]}, {at: [10, 0, 0], up: [0, 2, 0], toward: [10, 0, 7]});
+
+  assert.deepEqual(moved(m, [0, 0, 0]), [10, 0, 0], 'the frame\'s point');
+  assert.deepEqual(moved(m, [0, 0, 1]), [10, 1, 0], 'a point up the axis');
+  assert.deepEqual(moved(m, [1, 0, 0]), [10, 0, 1], 'a point toward the turn');
+  assert.deepEqual(moved(m, [0, 1, 0]), [11, 0, 0], 'a point across both: the move keeps handedness');
+});
+
+test('placement fixes the turn by the part of `toward` that is across the axis', () => {
+  const {placement} = catalog.helpers(assembly());
+  const moved = (m, [x, y, z]) => [0, 4, 8].map(r => +(m[r] * x + m[r + 1] * y + m[r + 2] * z + m[r + 3]).toFixed(3) + 0);
+
+  // `toward` is off the axis and also 4 up it on one side, 9 up it on the other.
+  const m = placement({at: [1, 1, 1], up: [0, 0, 1], toward: [3, 1, 5]}, {at: [1, 1, 1], up: [0, 0, 1], toward: [1, 6, 10]});
+
+  assert.deepEqual(moved(m, [2, 1, 1]), [1, 2, 1], 'a quarter turn about the axis through (1, 1)');
+  assert.deepEqual(moved(m, [1, 1, 4]), [1, 1, 4], 'a point on the axis stays');
+});
+
 test('each makes one numbered part per instance with per-instance extras', () => {
   const {each, parts} = catalog.helpers(assembly());
 

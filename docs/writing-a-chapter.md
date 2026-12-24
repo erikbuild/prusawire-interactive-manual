@@ -60,7 +60,7 @@ pages 1-9 (cover, caution, contents, introduction, hardware) and 162 are not ste
 
 the CAD draws one configuration: the manual's "typical" build (p.8). where the manual offers options (square nut styles, 16T or 20T pulleys, 8 mm or 10 mm rods, control boards, power supplies), draw what the CAD has and describe the alternatives in a note.
 
-props in the CAD that no page installs are left out and listed under "not drawn": `Banana:1`, the parts lying on the bed (`BA_Pulley_Align_Tool_*`, `[a]_heat_set_practice`), `BeltPath:1`, and any solid the CAD places twice in the same spot.
+props in the CAD that no page installs are left out and listed under "not drawn": `Banana:1`, the parts lying on the bed (`[a]_heat_set_practice`, `mgn12_rail_guide_x2`), `BeltPath:1`, and any solid the CAD places twice in the same spot. the two pulley alignment tools (`BA_Pulley_Align_Tool_*`) also lie on the bed: the pulley steps draw them on the motors as temporary parts (see "parts").
 
 ## what a chapter consists of
 
@@ -81,12 +81,13 @@ two files.
 | `at(re, [x, y, z])` | the instance of `re` nearest to a point |
 | `center(i)`, `inside(c, i, m)`, `volume(i)`, `dist(a, b)` | geometry on instance bounding boxes |
 | `meshVolume(i)` | the volume the solid encloses, in mm³. it does not change with placement or mirroring, so it tells apart variants the CAD names alike and stacks in one place. never choose among such solids by their position in the list |
-| `add(id, name, inst, kind, extra)` | adds one part, which may span several instances. returns the id. `extra` can hold `{parent, note}` |
+| `add(id, name, inst, kind, extra)` | adds one part, which may span several instances. returns the id. `extra` can hold `{parent, note, temporary, placement}` |
 | `each(prefix, name, list, kind, extra)` | one part per instance, for hardware. ids are `prefix-1..n`. `extra` may be a function of the instance |
 | `hostOf(i, [[partId, inst], ...])` | the smallest host whose box contains the instance's centre. use it to set `parent` |
 | `part(id)` | the part record. `part(id).inst[0]` is its first instance |
 | `auto(ids, phase, gap, start)` | movers along each fastener's own axis. for screws and inserts only (kind `bolt` or `insert`) |
 | `move(ids, [dx, dy, dz], phase, gap, start)` | movers with a fixed vector in mm: the offset the part starts from |
+| `placement(from, to)` | the rigid move that carries the frame `from` onto the frame `to`, for a part's `placement`. a frame is `{at, up, toward}`: a point, the direction of the axis through it, and a point whose side of the axis fixes the turn about it |
 | `assemblies` | sub-assemblies finished for a later chapter to carry onto the printer: `assemblies.name = [root part ids]` |
 | `I` | the instances, for `I[i].name`, `I[i].path`, `I[i].bbox` |
 
@@ -99,6 +100,7 @@ two files.
 - **kinds:** use only these: `frame extrusion primary accent motor motion bearing shim bolt washer insert tool rail rod belt tnut nut toolhead bed electronics fan panel misc`
 - **ids** are short, lowercase and start with the chapter's prefix from the table above. they are unique across the whole manual
 - **`parent`:** a part that sits in or on another part gets `parent`: an insert in its printed part, a screw in what it holds, a T-nut in its extrusion. it travels with its parent and only shows while the parent shows. a parent is a part of the same chapter or of an earlier one. the frame parts are `frame`, `frame-front-plate`, `frame-rear-plate`, `frame-ext-front-left`, `frame-ext-front-right`, `frame-ext-rear-left`, `frame-ext-rear-right`
+- **a tool the manual uses and takes away again** is a part with `temporary: true`: it shows only in the step that moves it, never in the exploded view, and the parts list counts it once however many steps use it. it borrows its CAD instances, so another part may have them. when the CAD has the tool somewhere else than where the step uses it, `placement` moves it there: measure the tool's features and the place it goes to, give both as frames, and check the result in `tests/model.test.cjs` against the parts around it. `tools/pulley-alignment.cjs` does this for the pulley alignment tools of pp. 43, 49 and 70 and their M3x30 SHCS. this is the one exception to "show the CAD": write the measurements down in the transcript
 - **target:** every CAD instance in the chapter's subtrees ends up in a step, except props, duplicates and variants. list the ones left out, and why, in the transcript. state the expected count on every `pick`
 
 ### steps
@@ -121,7 +123,7 @@ two files.
 }
 ```
 
-- **visibility:** a part appears from the step that moves it. in a step without `bench`, everything installed so far shows. in a bench step only the bench parts, what they carry, and the movers show
+- **visibility:** a part appears from the step that moves it. in a step without `bench`, everything installed so far shows. in a bench step only the bench parts, what they carry, and the movers show. a temporary part shows only in the step that moves it
 - **every part needs a step:** it is either moved in by exactly one step, or it is in the `bench` list of a step (the piece the work starts from)
 - **carrying a finished sub-assembly onto the printer:** a part is installed by one step only, so the later step uses movers marked `again`: `move(ids, vec).map(m => ({...m, again: true}))`. move the roots of the sub-assembly: the children follow through `parent`. the chapter that builds the sub-assembly publishes its roots in `assemblies`
 - **moving a built part again on the bench:** the same `again` movers in a bench step, for example an extrusion that already carries one block sliding into the other. the part stays off the printer until an `again` move outside a bench step carries it there

@@ -1,9 +1,11 @@
 // ABOUTME: Chapter 04, XZ Axis (manual pp. 39-65): the X and Z motor assemblies, the two Z linear rods,
 // ABOUTME: the X gantry carried onto them, the idler blocks, the gantry bumper and the door puller anchor.
 
+const pulleyAlignment = require('../pulley-alignment.cjs');
+
 module.exports = {
   chapter: 'XZ Axis',
-  steps: ({pick, add, each, part, center, inside, meshVolume, auto, move, assemblies, I}) => {
+  steps: ({pick, add, each, part, center, inside, meshVolume, auto, move, placement, assemblies, I, asm}) => {
     const byX = (a, b) => center(a)[0] - center(b)[0];
     const again = m => ({...m, again: true});
     const exactly = (list, n, what) => { if (list.length !== n) throw Error(`${what}: expected ${n}, found ${list.length}`); return list; };
@@ -35,6 +37,15 @@ module.exports = {
       const frameScrews = each(`xz-${k}-mount-screw`, 'M3x10 SHCS', pick(M('M3x10 SHCS'), 3), 'bolt', {parent: mount});
       const motor = add(`xz-${k}-motor`, `${K} stepper motor`, pick(M('LDO-42STH40-1684AC'), 1), 'motor');
       const pulley = add(`xz-${k}-pulley`, 'GT2 pulley', pick(M('GT2 16T v1:1/'), 5), 'motion', {parent: motor, note: '16 teeth, with its two grub screws'});
+      // The alignment tool of the pulley step, held by one of the motor's own two M3x30 SHCS. The
+      // CAD has the tool lying on the bed: it is drawn on the motor's face (y = -36), on the screw
+      // hole above the shaft on the side of the printer's middle, which turns the mark in use
+      // (X or Z) up. The motor's own origin is on the shaft's axis.
+      const [shaftX, , shaftZ] = [3, 7, 11].map(n => I[part(motor).inst[0]].matrix[n]), toMiddle = k === 'x' ? 15.5 : -15.5;
+      const align = pulleyAlignment({asm, I, add, placement}, {
+        id: `xz-${k}`, name: 'XZ alignment tool', motor, tool: pick(/BA_Pulley_Align_Tool_XZ_Axis/, 1)[0], mark: K, screw: pick(M('M3x30 SHCS v1:1$'), 1)[0],
+        shaft: [0, 1, 0], face: [shaftX, -36, shaftZ], hole: [shaftX + toMiddle, -36, shaftZ + 15.5]
+      });
       const mountB = add(`xz-${k}-mount-b`, `${K} motor mount B`, pick(M(`\\[a\\]_motor_mounts_${K}`), 1), 'accent', {parent: motor});
       // Three M3x20 SHCS: two hold the motor mount B on the motor, and one goes through the top
       // of the motor mount B into the heat set insert of the motor mount.
@@ -59,7 +70,7 @@ module.exports = {
         return add(`xz-${k}-${name}-${++count[name]}`, f623 ? 'F623 bearing' : 'M3 x 0.5mm shim', i, f623 ? 'bearing' : 'shim', {parent: idler});
       });
 
-      return {k, K, side, mount, mountInsert, frameScrews, motor, pulley, mountB, motorScrews, topScrew, longScrews, rod, idler, idlerInsert, idlerScrew, idlerB, axle, stack};
+      return {k, K, side, mount, mountInsert, frameScrews, motor, pulley, align, mountB, motorScrews, topScrew, longScrews, rod, idler, idlerInsert, idlerScrew, idlerB, axle, stack};
     };
     const left = half('x', 'Left'), right = half('z', 'Right');
 
@@ -110,7 +121,7 @@ module.exports = {
           text: [`Secure the ${K} motor mount to the frame with three M3x10 SHCS.`]
         }),
         step('pulley', 'Pulley on the motor', [p + 1], [125, 22], {
-          bench: [h.motor], movers: move(h.pulley, [0, 45, 0]),
+          bench: [h.motor], movers: [...move(h.align.tool, [0, 45, 0]), ...auto([h.align.screw], 1), ...move(h.pulley, [0, 45, 0], 2)],
           text: [
             `Temporarily secure the XZ alignment tool to the ${K} stepper motor with an M3x30 SHCS.`,
             `Slide the GT2 pulley onto the motor shaft, with its ${pulleyEnd} toward the motor. The notch on the alignment tool matches up with the teeth on the pulley.`,
@@ -118,11 +129,11 @@ module.exports = {
           ],
           notes: [
             {kind: 'warn', title: 'Pulley orientation', text: 'Note the correct orientation of the pulley!'},
-            {kind: 'tip', title: 'Alignment tool', text: `On the page, the arrow beside the ${K} on the tool points at the notch.`},
+            {kind: 'tip', title: 'Alignment tool', text: `The arrow beside the ${K} on the tool points at the notch.`},
             {kind: 'tip', title: 'Threadlocker', text: 'We suggest applying a small drop of blue threadlocker (Loctite 242) to the set screws.'},
             {kind: 'warn', title: 'Flat of the shaft', text: 'Be sure that one set screw aligns against the flat part of the motor shaft!'}
           ],
-          extras: [{name: 'XZ alignment tool', qty: 1, kind: 'tool', reused: true}, {name: 'Blue threadlocker (Loctite 242)', qty: 1, kind: 'misc', reused: true}]
+          extras: [{name: 'Blue threadlocker (Loctite 242)', qty: 1, kind: 'misc', reused: true}]
         }),
         step('mount-b', 'Motor mount B', [p + 2], [125, 22], {
           bench: [h.motor], movers: move(h.mountB, [0, 50, 0]),

@@ -11,14 +11,15 @@ what the CAD holds, what the app draws of it, and what is left out. the per-chap
 
 ## what is drawn
 
-2,587 of the 2,790 placed solids, as 501 parts in 193 steps.
+2,589 of the 2,790 placed solids in 193 steps: 2,587 as the 501 parts of the printer, and the two pulley alignment tools as temporary parts of the three pulley steps.
 
 - hardware meshes and bought-in assemblies (circuit boards, the power supply, the display, the toolhead, the spools) are simplified at build time, within 0.05 mm of the CAD. the frame, the extrusions and the printed parts keep full detail
 - bought-in assemblies the CAD models down to the component are one part each: the Einsy RAMbo is 653 solids, the Raspberry Pi 109
+- the two pulley alignment tools (`BA_Pulley_Align_Tool_XZ_Axis`, `BA_Pulley_Align_Tool_Y_Axis`) lie on the bed in the CAD. the pulley steps draw them standing on the motor, each with an M3x30 SHCS borrowed from the X or Z motor: six temporary parts, shown in their step only. this is the one place where a solid is drawn somewhere the CAD does not have it. the measurements are in [04-xz-axis.md](04-xz-axis.md)
 
 ## what is left out, and why
 
-203 placed solids.
+201 placed solids.
 
 | solids | what | why |
 |---|---|---|
@@ -28,7 +29,6 @@ what the CAD holds, what the app draws of it, and what is left out. the per-chap
 | 4 | a second M3x20 SHCS in each rubber foot | the CAD places two on the same axis, 2 mm apart |
 | 3 | three of the four `Z_Upper_Idlers` | all four frame and rod variants are stacked in one place. the "R1 D10mm MK4" one is drawn |
 | 2 | `mgn12_rail_guide_x2` | printed tools, parked on the bed. listed with the step that uses them |
-| 2 | `BA_Pulley_Align_Tool_XZ_Axis`, `BA_Pulley_Align_Tool_Y_Axis` | printed tools, lying on the bed. listed with the steps that use them |
 | 2 | `BeltPath` under each belt assembly | construction bodies |
 | 1 | `LDO-42STH40-1684AC` at the Y motor | a second motor body in the same place |
 | 1 | `Prusa MK4 Y Carriage` | a second Y-carriage in the same place. the MK3 one is drawn |

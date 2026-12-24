@@ -1,5 +1,5 @@
 // ABOUTME: End-to-end test of the built site (dist/) in headless Chrome: the page loads the model, walks every
-// ABOUTME: step, opens a step by its address, counts the parts list and keeps still with Reduce motion on.
+// ABOUTME: step, opens a step by its address, shows a borrowed tool in its step only, counts the parts list and keeps still with Reduce motion on.
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -81,8 +81,9 @@ test('a step opens by its address and lists what it installs', async () => {
 const namedAlone = model.parts.filter(p => model.parts.filter(q => q.name === p.name).length === 1);
 // Whether the step draws the part, read from the parts list, which greys out what is not drawn.
 // A step is read from the address only when the page loads, so each question gets its own page.
+// Without a step the question is about the front page.
 async function drawnIn(step, part) {
-  const page = await browser.open(`${site.url}#${step.id}`);
+  const page = await browser.open(step ? `${site.url}#${step.id}` : site.url);
   await page.waitFor(LOADED);
   const drawn = await page.evaluate(`![...document.querySelectorAll('#parts-list .part-row')].find(row => row.firstChild.textContent === ${JSON.stringify(part.name)}).classList.contains('off')`);
   assert.deepEqual(page.errors, []);
@@ -117,12 +118,30 @@ test('a sub-assembly moved again on the bench stays off the printer until a step
   assert.equal(whenCarried, true, `${part.name} is not shown in ${carrying.id}, which carries it onto the printer`);
 });
 
-// The rows of the parts list for items that are not in the CAD, as a map from name to quantity.
-async function undrawnRows(page) {
+test('a part a step borrows is drawn in that step only, and not on the front page', async () => {
+  const part = namedAlone.find(p => p.temporary);
+  assert.ok(part, 'no temporary part has a name of its own');
+  const using = model.steps.findIndex(s => s.movers.some(m => m.id === part.id));
+  // The step after works on the bench with the part that carries the borrowed one. The last step shows the finished printer.
+  const after = model.steps[using + 1];
+  assert.ok(after.bench && (after.bench.includes(part.parent) || after.movers.some(m => m.id === part.parent)), `${after.id} is not a bench step with ${part.parent}`);
+
+  const shown = {
+    whenUsed: await drawnIn(model.steps[using], part), inTheStepAfter: await drawnIn(model.steps[using + 1], part),
+    onTheFinishedPrinter: await drawnIn(model.steps.at(-1), part), onTheFrontPage: await drawnIn(null, part)
+  };
+
+  assert.deepEqual(shown, {whenUsed: true, inTheStepAfter: false, onTheFinishedPrinter: false, onTheFrontPage: false});
+});
+
+// The rows of the parts list as a map from name to quantity: the items that are not in the CAD
+// (marked with an info button), or the ones that are.
+async function listRows(page, undrawn) {
   return new Map(await page.evaluate(`[...document.querySelectorAll('#bom tbody tr')]
-    .filter(tr => tr.cells[0].querySelector('.info'))
+    .filter(tr => !!tr.cells[0].querySelector('.info') === ${undrawn})
     .map(tr => [tr.cells[0].firstChild.textContent, Number(tr.cells[1].textContent)])`));
 }
+const undrawnRows = page => listRows(page, true);
 
 // The model description that the built page carries inline.
 const MODEL_META = /(<script type="application\/json" id="model-meta">)([\s\S]*?)(<\/script>)/;
@@ -151,7 +170,27 @@ test('the parts list counts a tool or supply that several steps use once', async
 
   assert.equal(rows.get('Blue threadlocker (Loctite 242)'), 1);
   assert.equal(rows.get('Tape (optional)'), 1);
-  assert.equal(rows.get('XZ alignment tool'), 1);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('the parts list, the parts panel and the last step count a part that steps borrow once', async () => {
+  const kept = name => model.parts.filter(p => p.name === name && !p.temporary).length;
+  const borrowed = name => model.parts.filter(p => p.name === name && p.temporary).length;
+  assert.deepEqual([borrowed('XZ alignment tool'), borrowed('M3x30 SHCS'), kept('XZ alignment tool')], [2, 3, 0], 'the model does not borrow the XZ tool twice and an M3x30 SHCS three times');
+  assert.ok(kept('M3x30 SHCS') > 0, 'the printer keeps no M3x30 SHCS');
+  const page = await browser.open(`${site.url}#${model.steps.at(-1).id}`);
+  await page.waitFor(LOADED);
+
+  const drawn = await listRows(page, false), undrawn = await undrawnRows(page);
+  const panelCount = name => page.evaluate(`[...document.querySelectorAll('#parts-list .part-row')].find(row => row.firstChild.textContent === ${JSON.stringify(name)}).querySelector('.qty').textContent`);
+  const panel = [await panelCount('XZ alignment tool'), await panelCount('M3x30 SHCS')];
+  const lastStep = await page.evaluate(`document.querySelector('#step-finale span').textContent`);
+
+  assert.deepEqual([drawn.get('XZ alignment tool'), drawn.get('Y alignment tool'), drawn.get('M3x30 SHCS')], [1, 1, kept('M3x30 SHCS') + 1]);
+  assert.deepEqual(['XZ alignment tool', 'Y alignment tool', 'M3x30 SHCS'].filter(name => undrawn.has(name)), [], 'a drawn item is also listed as not drawn');
+  assert.deepEqual(panel, ['', `${kept('M3x30 SHCS') + 1}×`]);
+  assert.ok(lastStep.endsWith(` ${model.parts.filter(p => !p.temporary).length.toLocaleString('en')} parts`), `the last step counts the borrowed parts as parts of the printer: ${lastStep}`);
   assert.deepEqual(page.errors, []);
   await page.close();
 });

@@ -62,6 +62,7 @@ needs Node 24 (pinned in `.node-version`), [uv](https://docs.astral.sh/uv/) for 
 | `tools/chapters/NN-*.cjs` | one module per chapter of the manual: parts, steps, text, manual pages. edit these to change the manual |
 | `docs/transcripts/NN-*.md` | a page-by-page transcript of the manual per chapter, with every "CAD vs manual" decision and what is not drawn |
 | `tools/catalog.cjs` | the helpers every chapter uses, and the chapter loader |
+| `tools/pulley-alignment.cjs` | stands a pulley alignment tool and its screw on a motor for a pulley step: the one part drawn where the CAD does not have it |
 | `tools/step/convert_ocp.py` | reads the STEP assembly into `build/assembly.json` |
 | `tools/simplify-hardware.cjs` | simplifies hardware meshes and bought-in assemblies |
 | `tools/build-data.cjs` | checks the catalog against the CAD and packs the model |
@@ -97,7 +98,7 @@ the CAD has no wires, so wiring and layout steps highlight the parts involved an
 ## how it is made
 
 - **geometry:** the Prusawire 2026.R1 CAD assembly, read with native OpenCascade: 1,600 unique solids placed 2,790 times. hardware meshes and bought-in assemblies are simplified to within 0.05 mm of the CAD. the frame, the extrusions and the printed parts keep full detail
-- **steps:** each chapter is a module that picks parts from the CAD product tree and describes the manual's steps: which parts move, from where, the camera, the text, the tips and the manual pages. every pick states how many instances it expects, so the build stops when the CAD no longer matches
+- **steps:** each chapter is a module that picks parts from the CAD product tree and describes the manual's steps: which parts move, from where, the camera, the text, the tips and the manual pages. every pick states how many instances it expects, so the build stops when the CAD no longer matches. a tool the manual uses and takes away again, like the pulley alignment tool, is drawn in its step only
 - **records:** `docs/transcripts/` holds a page-by-page transcript of the manual for every chapter, a "CAD vs manual" section for every place the CAD settles or differs from the manual, and a "not drawn" list
 - **rendering:** three.js line art in the browser. exports use the teardown hidden-line renderer
 

@@ -1,9 +1,11 @@
 // ABOUTME: Chapter 06, Y Axis (manual pp. 67-100): the Y motor mount, the idler bracket, the four
 // ABOUTME: rod holders, the belt tensioner under the Y-carriage, the linear rods and the Y-belt.
 
+const pulleyAlignment = require('../pulley-alignment.cjs');
+
 module.exports = {
   chapter: 'Y Axis',
-  steps: ({I, pick, add, each, center, auto, move}) => {
+  steps: ({I, asm, pick, add, each, part, center, auto, move, placement}) => {
     const size = (i, k) => I[i].bbox[1][k] - I[i].bbox[0][k];
     const upright = i => size(i, 2) > size(i, 1);
     const exactly = (list, n, what) => { if (list.length !== n) throw Error(`${what}: expected ${n}, found ${list.length}`); return list; };
@@ -16,6 +18,15 @@ module.exports = {
     const motorBracket = add('y-motor-bracket', 'Y motor bracket', pick(/Y Motor_16T:1\/y_motor_bracket/, 1), 'primary', {note: '16T pulley version in the CAD'});
     const motor = add('y-motor', 'Y stepper motor', pick(/Y Motor_16T:1\/LDO-42STH38-1684MAC/, 1), 'motor');
     const pulley = add('y-motor-pulley', 'GT2 pulley', pick(/Y Motor_16T:1\/GT2 16T v1:1\//, 5), 'motion', {parent: motor, note: '16 teeth, with its two grub screws'});
+    // The alignment tool of the pulley step. The CAD has it lying on the bed: it is drawn on the
+    // motor's face (z = 38.35), on the screw hole at +x, +y of the shaft, with the side marked
+    // Bearing Clips at the shaft. The motor's own origin is on the shaft's axis. The Y motor
+    // mount has no M3x30 SHCS, so the screw that holds the tool is one of the X motor's.
+    const [shaftX, shaftY] = [3, 7].map(n => I[part(motor).inst[0]].matrix[n]);
+    const align = pulleyAlignment({asm, I, add, placement}, {
+      id: 'y', name: 'Y alignment tool', motor, tool: pick(/BA_Pulley_Align_Tool_Y_Axis/, 1)[0], mark: 'Bearing Clips', screw: pick(/X Motor - 16T:1\/M3x30 SHCS v1:1$/, 1)[0],
+      shaft: [0, 0, 1], face: [shaftX, shaftY, 38.35], hole: [shaftX + 15.5, shaftY + 15.5, 38.35]
+    });
     const motorMountScrews = pick(/Y Motor_16T:1\/M3x10 SHCS/, 6);
     const motorScrews = each('y-motor-screw', 'M3x10 SHCS', exactly(motorMountScrews.filter(upright), 4, 'motor screws'), 'bolt', {parent: motorBracket});
     const motorInserts = each('y-motor-insert', 'M3 heat set insert', pick(/Y Motor_16T:1\/M3 Threaded Insert/, 2), 'insert', {parent: motorBracket});
@@ -94,8 +105,8 @@ module.exports = {
     return [
       {
         id: 'y-motor-pulley', section: MOUNT, title: 'Pulley on the motor', pages: [70],
-        bench: [motor], view: {az: -55, el: 22},
-        movers: move(pulley, [0, 0, 45]),
+        bench: [motor], view: {az: 135, el: 26},
+        movers: [...move(align.tool, [0, 0, 45]), ...auto([align.screw], 1), ...move(pulley, [0, 0, 45], 2)],
         text: [
           'Temporarily secure the Y alignment tool to the Y stepper motor with an M3x30 SHCS.',
           'Slide the GT2 pulley onto the motor shaft. The notch on the alignment tool matches up with the teeth on the pulley.',
@@ -103,11 +114,12 @@ module.exports = {
         ],
         notes: [
           {kind: 'tip', title: 'Pulley alignment', text: 'Use the side of the tool that matches the clips you are using: MK4-style bearing clips or MK3-style U-bolts.'},
+          {kind: 'tip', title: 'Drawn here', text: 'The drawing shows the side of the tool marked Bearing Clips at the pulley.'},
           {kind: 'warn', title: 'Pulley orientation', text: 'Note the correct orientation of the pulley!'},
           {kind: 'tip', title: 'Threadlocker', text: 'We suggest applying a small drop of blue threadlocker (Loctite 242) to the set screws.'},
           {kind: 'warn', title: 'Flat of the shaft', text: 'Be sure that one set screw aligns against the flat part of the motor shaft!'}
         ],
-        extras: [{name: 'Y alignment tool', qty: 1, kind: 'tool', reused: true}, {name: 'M3x30 SHCS', qty: 1, kind: 'bolt'}, {name: 'Blue threadlocker (Loctite 242)', qty: 1, kind: 'misc', reused: true}]
+        extras: [{name: 'Blue threadlocker (Loctite 242)', qty: 1, kind: 'misc', reused: true}]
       },
       {
         id: 'y-motor-bracket', section: MOUNT, title: 'Motor in the bracket', pages: [71],

@@ -1,5 +1,5 @@
 // ABOUTME: Tests tools/snap.cjs: which steps it renders for a chapter title, a section name or a
-// ABOUTME: step id, and that a step leaves out the parts it hides. Runs the script on a two-triangle model.
+// ABOUTME: step id, and that a step leaves out the parts it hides and the temporary parts of other steps. Runs the script on a two-triangle model.
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -23,7 +23,8 @@ const THREE_STEPS = [
 
 // Writes a model where snap.cjs looks for it and returns the directory name relative to the
 // repository root. The model is a large triangle with a small one floating above it.
-function writeModel(t, steps = THREE_STEPS) {
+// `smallFields` adds fields to the small triangle's part record.
+function writeModel(t, steps = THREE_STEPS, smallFields = {}) {
   const buildOut = `build/test-snap-${process.pid}`;
   const dir = path.join(root, buildOut);
   const large = new Float32Array([0, 0, 0, 100, 0, 0, 0, 100, 0]), small = new Float32Array([10, 10, 5, 20, 10, 5, 10, 20, 5]);
@@ -32,7 +33,7 @@ function writeModel(t, steps = THREE_STEPS) {
   const model = {
     parts: [
       {id: 'large', name: 'Large', kind: 'misc', parent: null, box: [[0, 0, 0], [100, 100, 0]], pos: [0, 9], idx: [72, 3], edges: [96, 6]},
-      {id: 'small', name: 'Small', kind: 'misc', parent: null, box: [[10, 10, 5], [20, 20, 5]], pos: [36, 9], idx: [84, 3], edges: [120, 6]}
+      {id: 'small', name: 'Small', kind: 'misc', parent: null, box: [[10, 10, 5], [20, 20, 5]], pos: [36, 9], idx: [84, 3], edges: [120, 6], ...smallFields}
     ],
     steps
   };
@@ -103,4 +104,18 @@ test('a sub-assembly moved again on the bench stays off the printer until a step
 
   assert.ok(edgePixels(before) > 0, 'the large triangle is not drawn');
   assert.ok(edgePixels(before) < edgePixels(after), `the small triangle is on the printer before it is carried there: ${edgePixels(before)} edge pixels before, ${edgePixels(after)} after`);
+});
+
+test('a temporary part is left out of the steps after the one that moves it', t => {
+  const buildOut = writeModel(t, [
+    step('base', 'Chapter A', 'Base', {bench: ['large']}),
+    step('use', 'Chapter A', 'Use', {focus: ['large'], movers: [{id: 'small', vec: [0, 0, 10], phase: 0, delay: 0}]}),
+    step('after', 'Chapter A', 'After', {focus: ['large']}),
+    step('after-hidden', 'Chapter A', 'After hidden', {focus: ['large'], hide: ['small']})
+  ], {temporary: true});
+
+  const [after] = snap(buildOut, 'after'), [afterHidden] = snap(buildOut, 'after-hidden');
+
+  assert.ok(edgePixels(after) > 0, 'the large triangle is not drawn');
+  assert.equal(edgePixels(after), edgePixels(afterHidden), 'the step after draws more than the same step with the temporary part hidden');
 });

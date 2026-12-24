@@ -7,6 +7,9 @@
 - display: a *Reduce motion* switch. with it on, each step opens assembled, the camera jumps to each step's view instead of turning and zooming to it, the front page does not loop and the last step does not turn the printer or drop confetti. Replay still plays a step's move. it starts at the system's reduce-motion setting, which turned all of this off before, and *Reset everything* keeps it
 - top bar: a Reduce motion button left of the light/dark button, a second place for the Display switch. speed lines, crossed out and orange while motion is reduced
 
+- steps: the three pulley steps draw the pulley alignment tool standing on the motor and the M3x30 SHCS that holds it, as pp. 43, 49 and 70 show. the tool comes down the shaft onto the motor's face, the screw goes in, and the pulley slides on with its teeth level with the tool's notch. the two show in that step only. the CAD has the tools lying on the bed, so their place on the motor is worked out from the tool's screw hole and the motor's, and checked against the pulley. the parts list shows both tools as drawn items, and the Y step is seen from the side p.70 draws
+- chapters: a part can be `temporary` (shown only in the step that moves it, counted once, borrowing its CAD instances) and can have a `placement` that draws it somewhere else than where the CAD has it
+
 ### changed
 
 - front page: with *Reduce motion* on it shows the printer assembled, the loop's first frame, where it showed the exploded view at 70% spacing. turning it on while the loop plays jumps to that picture, also when the system setting turns it on, and turning it off starts the loop from it. a view or a spacing the viewer has set is left alone

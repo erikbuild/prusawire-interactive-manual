@@ -73,7 +73,7 @@ tips:
 
 - PULLEY ALIGNMENT: "Temporarily use a M3x30 SHCS to secure the XZ Alignment Tool to the Stepper Motor. The notch on the alignment tool matches up with the teeth on the pulley. Note the correct orientation of the pulley!" and "We suggest applying a small drop of blue threadlocker (Loctite 242) to the set screws. Tighten the set screws to secure the pulley. Be sure that one set screw aligns against the flat part of the motor shaft!" the last sentence of each paragraph is bold
 
-in the app: `xz-x-pulley`. the motor is on the bench and the pulley slides onto the shaft. the two bold sentences and the threadlocker sentence are notes, the rest is the step text. the alignment tool and the threadlocker are listed as items that are not drawn.
+in the app: `xz-x-pulley`. the motor is on the bench. the alignment tool comes down the shaft onto the motor's face, its M3x30 SHCS goes in, and the pulley slides onto the shaft. the tool and the screw show in this step only. the two bold sentences and the threadlocker sentence are notes, the rest is the step text. the threadlocker is listed as an item that is not drawn.
 
 ## p.44: x motor assembly
 
@@ -349,7 +349,7 @@ the lines of the parts tables (pp. 40, 56 and 62) that the CAD does not match. e
 
 | item | manual | CAD | in the app |
 |---|---|---|---|
-| pulley_alignment_jig | 1 (p.40) | one `BA_Pulley_Align_Tool_XZ_Axis`, lying on the bed (`Bed Assembly (1):1`), outside this chapter's subtrees | not drawn. `xz-x-pulley` and `xz-z-pulley` each list one "XZ alignment tool", so the app's parts list counts two |
+| pulley_alignment_jig | 1 (p.40) | one `BA_Pulley_Align_Tool_XZ_Axis`, lying on the bed (`Bed Assembly (1):1`), outside this chapter's subtrees | drawn on the motor in `xz-x-pulley` and in `xz-z-pulley`, as two temporary parts named "XZ alignment tool". the parts list counts one |
 | M3 Roll-in T-Nut for 2020 Extrusion | none on p.62. they are four of the ten of p.32 | two in `Gantry Frame Bumper:1`, two in `Door Puller Anchor:1` | four, in `xz-bumper` and `xz-anchor` |
 
 - **four M3 T-nuts of the back slot:** the manual inserts them on p.34, when the extrusion is prepared (chapter 03). the CAD files them with the bumper (x = 277 and 293) and the anchor (x = 93 and 113), and pp. 63-64 draw them in a darker blue. the app draws them in `xz-bumper` and `xz-anchor`, as children of the 2020 extrusion, with a tip that says where the manual inserts them. the CAD has no M3x8 SHCS with these T-nuts: the screws into them are the M3x20 SHCS of the bumper and the M3x10 SHCS of the anchor.
@@ -370,7 +370,20 @@ the lines of the parts tables (pp. 40, 56 and 62) that the CAD does not match. e
 - **idler block and frame height:** the idler blocks have a lip that reaches over the top edge of the frame. on the two MK4 variants its underside is at z = 373.9, on the two MK3 variants at z = 373.0. the top edge of the CAD's frame (`Prusa MK4 Frame v6`) is at z = 373.0, so the MK4 blocks the CAD uses stand 0.9 mm clear of it.
 - **pulley orientation:** in the CAD the X pulley has its teeth toward the motor and its set screws at the end of the shaft, and the Z pulley has its set screws toward the motor and its teeth at the end of the shaft. pp. 43 and 49 draw the same. the step text says which end goes on first.
 - **alignment tool:** on p.43 the tool shows the letter X and an arrow that points at a notch low on the tool. on p.49 it shows the letter Z and an arrow that points at a notch halfway up. each pulley step says in a tip that the arrow beside the letter points at the notch. the table calls the tool pulley_alignment_jig, the label Align_Tool_XZ_Axis, the text "XZ Alignment Tool".
-- **the M3x30 SHCS that holds the alignment tool:** the tip says to use one temporarily. the p.40 table lists four M3x30 SHCS, and the four are the motor screws of pp. 45 and 51. the app names the screw in the step text and does not list it as a further item.
+- **the alignment tool, measured:** the CAD has no tool on a motor, only the one lying on the bed. `tools/pulley-alignment.cjs` holds these measurements of the solid, in its own coordinates (mm), and stops the build when the solid's box differs. the Y tool (chapter 06) has the same outline.
+
+  | feature | where |
+  |---|---|
+  | box | x 91.44 to 109.43, y 59.42 to 90.09, z -28.31 to 2.69: 18 x 30.7 x 31 mm |
+  | foot | the plane z = -28.31. around each place for the shaft a recess 2.1 mm high and 11.19 mm in radius clears the motor's boss (11.0 mm, 2 mm high) |
+  | screw hole | through, along z, 1.75 mm in radius, at (103.93, 83.58). a counterbore 3.0 mm in radius from the top down to z = -1.31 takes the screw's head |
+  | two places for the shaft | (108.15, 62.07), beside the face marked X, and (88.43, 68.08), beside the face marked Z. each is 21.92 mm from the screw hole, as a NEMA 17 screw hole is from its shaft (15.5 mm x √2). the wall around each is 8.61 mm from it |
+  | the notch | a lip that reaches to 6.31 mm from the shaft, 6 mm high: 4.65 to 10.65 mm above the foot at the X place, 14.15 to 20.15 mm at the Z place |
+
+- **where the tool stands:** on the motor's face (y = -36), its hole over a screw hole of the motor, the shaft at the place marked X on the X motor and Z on the Z motor. an M3x30 SHCS through the tool (27 mm from the foot to the head's seat) reaches 3 mm into the motor's 4.5 mm deep hole. the check is the pulley, which the CAD has on the shaft: its teeth lie between its flanges 4.1 to 11.1 mm above the face on the X motor and 13.6 to 20.7 mm on the Z motor, so the lip sits in the middle of the teeth, 0.55 and 0.45 mm from the flanges on X and 0.55 mm from both on Z. `tests/model.test.cjs` measures this on the built model, and that the tool touches the face and the screw points down a hole.
+- **which screw hole:** all four fit. p.49 draws the tool on the hole left of the side that has the connector, with the motor standing on its back. p.43 hides the connector. in the app the motor lies as in the CAD, connector down, and the page's hole would turn the Z mark toward the floor. the app uses the hole above the shaft on the side of the printer's middle (x = 24.6 on the X motor, x = 345.4 on the Z motor, z = 43.75), which turns the mark in use up.
+- **the M3x30 SHCS that holds the alignment tool:** the tip says to use one temporarily. the p.40 table lists four M3x30 SHCS, and the four are the motor screws of pp. 45 and 51. the app draws one of the motor's own two in the tool for the pulley step, as a temporary part, and does not count it as a further screw.
+- **the pulley's way past the tool:** the pages put the tool on first and then the pulley (views 1 to 3), and the app follows them. in the CAD the pulley's flanges are 13.9 mm wide and the tool's lip leaves 12.6 mm, so the pulley on its way down the shaft passes 0.64 mm through the lip. in place the two do not touch.
 - **one manual item, several CAD solids:** the GT2 pulley is five solids (body, two flanges, two grub screws) and one part.
 - **what the screws of a motor assembly hold** (the manual shows where they enter):
   - three M3x10 SHCS enter the front face of the motor mount and end in the frame (pp. 42, 48: "Secure to Frame")
@@ -390,6 +403,5 @@ the lines of the parts tables (pp. 40, 56 and 62) that the CAD does not match. e
 
 - three of the four `Z_Upper_Idlers` solids (CAD instances 250, 251 and 253): the D8mm MK4, D8mm MK3 and D10mm MK3 variants of the Z idler block. they share the place of the D10mm MK4 variant
 - the other variants the manual names: 8 mm rods, the other rod lengths, 20T pulleys, and the motor mounts and X idler blocks for them. the CAD does not hold them
-- the alignment tool of pp. 43 and 49 (Align_Tool_XZ_Axis). the CAD parks it on the bed, outside this chapter's subtrees. `xz-x-pulley` and `xz-z-pulley` list it
 - the threadlocker of pp. 43 and 49. `xz-x-pulley` and `xz-z-pulley` list it
 - the light bar that the heat set insert of an idler block is for (pp. 57, 59)

@@ -247,6 +247,11 @@ const refOf = id => {
   return p.parent ? refOf(p.parent) : 0;
 };
 const ancestors = id => { const out = []; for (let p = byId.get(id); p.parent; p = byId.get(p.parent)) out.push(p.parent); return out; };
+// A temporary part (a tool a step borrows) is away in every step but the one that moves it.
+const away = p => p.temporary && refStep.get(p.id) !== stepIndex;
+// How many of a part the printer needs, given every part of that name: one that steps borrow
+// counts once, however many steps borrow it.
+const needed = ps => ps.filter(p => !p.temporary).length + (ps.some(p => p.temporary) ? 1 : 0);
 
 const stepText = s => s.text;
 
@@ -269,19 +274,19 @@ const ease = u => u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
 function visibleSet() {
   const out = new Set();
   if (isolated) { out.add(isolated); return out; }
-  if (mode === 'explore') { for (const p of parts) if (enabled(p)) out.add(p.id); return out; }
+  if (mode === 'explore') { for (const p of parts) if (enabled(p) && !p.temporary) out.add(p.id); return out; }
   const s = steps[stepIndex];
   if (s.bench) {
     // Bench parts, what they already carry, and the movers with what they carry.
     const movers = new Set(s.movers.map(m => m.id));
     for (const p of parts) {
-      if (!enabled(p)) continue;
+      if (!enabled(p) || away(p)) continue;
       if (s.bench.includes(p.id) || movers.has(p.id)) out.add(p.id);
       else if (refOf(p.id) <= stepIndex && ancestors(p.id).some(a => s.bench.includes(a) || movers.has(a))) out.add(p.id);
     }
     return withCarriers(withoutHidden(out, s));
   }
-  for (const p of parts) if (enabled(p) && refOf(p.id) <= stepIndex && !(mountStep.get(p.id) > stepIndex)) out.add(p.id);
+  for (const p of parts) if (enabled(p) && !away(p) && refOf(p.id) <= stepIndex && !(mountStep.get(p.id) > stepIndex)) out.add(p.id);
   return withCarriers(withoutHidden(out, s));
 }
 // A step can hide parts that are in the way (the manual draws the page without them). What
@@ -655,7 +660,7 @@ function renderStepCard() {
   $('step-title').textContent = s.title;
   const fin = $('step-finale');
   fin.hidden = !s.finale;
-  if (s.finale) fin.innerHTML = `<b>Congratulations</b><span>${steps.length} steps · ${new Set(steps.map(st => st.chapter)).size} chapters · ${parts.length.toLocaleString('en')} parts</span>`;
+  if (s.finale) fin.innerHTML = `<b>Congratulations</b><span>${steps.length} steps · ${new Set(steps.map(st => st.chapter)).size} chapters · ${parts.filter(p => !p.temporary).length.toLocaleString('en')} parts</span>`;
   $('step-text').innerHTML = stepText(s).map(t => `<p>${escapeHtml(t)}</p>`).join('');
   $('step-notes').innerHTML = (s.notes || []).map(x => `<div class="callout ${x.kind}"><b>${escapeHtml(x.title)}</b><span>${escapeHtml(x.text)}${x.link ? ` <a href="${x.link}" target="_blank" rel="noopener">${x.link.replace('https://', '')}</a>` : ''}</span></div>`).join('');
   const pages = s.pages.length > 1 ? `pages ${s.pages[0]}–${s.pages.at(-1)}` : `page ${s.pages[0]}`;
@@ -816,7 +821,7 @@ function renderPartsPanel() {
     html += `<h3>${g}</h3><ul>`;
     for (const [name, ps] of m) {
       const first = ps[0], on = ps.some(p => p.id === selected);
-      html += `<li><button type="button" class="part-row${on ? ' on' : ''}${ps.some(p => vis.has(p.id)) ? '' : ' off'}" data-part="${first.id}"><span>${escapeHtml(name)}</span><span class="qty">${ps.length > 1 ? ps.length + '×' : ''}</span></button></li>`;
+      html += `<li><button type="button" class="part-row${on ? ' on' : ''}${ps.some(p => vis.has(p.id)) ? '' : ' off'}" data-part="${first.id}"><span>${escapeHtml(name)}</span><span class="qty">${needed(ps) > 1 ? needed(ps) + '×' : ''}</span></button></li>`;
     }
     html += '</ul>';
   }
@@ -850,13 +855,9 @@ $('pd-hue').addEventListener('input', e => { const p = byId.get(selected); if (p
 $('pd-clear').addEventListener('click', () => selectPart(null));
 
 function renderBom() {
-  const rows = new Map();
-  for (const p of parts) {
-    if (!enabled(p)) continue;
-    const key = p.name;
-    if (!rows.has(key)) rows.set(key, {name: key, kind: p.kind, n: 0});
-    rows.get(key).n++;
-  }
+  const rows = new Map(), named = new Map();
+  for (const p of parts) if (enabled(p)) named.set(p.name, [...(named.get(p.name) || []), p]);
+  for (const [name, ps] of named) rows.set(name, {name, kind: ps[0].kind, n: needed(ps)});
   for (const st of steps) for (const x of st.extras || []) {
     const key = `${x.name}\u0000undrawn`;
     if (!rows.has(key)) rows.set(key, {name: x.name, kind: x.kind || 'bolt', n: 0, undrawn: true});

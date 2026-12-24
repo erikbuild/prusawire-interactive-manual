@@ -52,7 +52,7 @@ tips:
 - PULLEY ALIGNMENT: "Use the side of the tool that matches the clips you are using: MK4-style Bearing Clips or MK3-style U-Bolts. Temporarily use a M3x30 SHCS to secure the Y Alignment Tool to the Stepper Motor. The notch on the alignment tool matches up with the teeth on the pulley. Note the correct orientation of the pulley!"
 - same block, second paragraph: "We suggest applying a small drop of blue threadlocker (Loctite 242) to the set screws. Tighten the set screws to secure the pulley. Be sure that one set screw aligns against the flat part of the motor shaft!"
 
-in the app: `y-motor-pulley`. the motor is on the bench and the pulley slides onto the shaft. the alignment tool, the temporary M3x30 SHCS and the threadlocker are listed as items that are not drawn. the first sentence of the block and the three bold sentences are the step's notes, the rest is its text.
+in the app: `y-motor-pulley`, seen as the page sees it. the motor is on the bench. the alignment tool comes down the shaft onto the motor's face, its M3x30 SHCS goes in, and the pulley slides onto the shaft. the tool and the screw show in this step only. a tip says that the drawing shows the side marked Bearing Clips. the threadlocker is listed as an item that is not drawn. the first sentence of the block and the three bold sentences are the step's notes, the rest is its text.
 
 ## p.71: motor mount
 
@@ -429,8 +429,8 @@ in the app: one step, `y-belt`. the belt and the two belt clips of the tensioner
 
 | section | table | app | difference |
 |---|---|---|---|
-| Motor Mount (p.69) | pulley_alignment_jig 1, listed twice | not drawn, listed as "Y alignment tool" | the table lists the jig twice. p.70 calls it Align_Tool_Y_Axis and "Y Alignment Tool" |
-| Motor Mount (p.69) | y_motor_bracket 1, M3 Heat Set Insert 2, M3x10 SHCS 6, GT2 6mm Pulley 1, Y Stepper Motor 1 | the same | none. the M3x30 SHCS of p.70 is used temporarily and is not in the table |
+| Motor Mount (p.69) | pulley_alignment_jig 1, listed twice | one "Y alignment tool", drawn on the motor in `y-motor-pulley` as a temporary part | the table lists the jig twice. p.70 calls it Align_Tool_Y_Axis and "Y Alignment Tool" |
+| Motor Mount (p.69) | y_motor_bracket 1, M3 Heat Set Insert 2, M3x10 SHCS 6, GT2 6mm Pulley 1, Y Stepper Motor 1 | the same | none. the M3x30 SHCS of p.70 is used temporarily and is not in the table. the app draws one for the step and the parts list counts it once |
 | Idler Bracket (p.74) | all nine lines | the same | none |
 | Front Left (p.79), Front Right (p.84) | y_rod_holder_front "1 set of 2 parts" | one holder in each section | the set is the left and the right holder. both tables list the whole set |
 | Front Left (p.79), Front Right (p.84) | M3 Heat Set Insert 6, M3 Square Nut 1, M3x10 SHCS 5 | the same, per holder | none |
@@ -473,11 +473,14 @@ in the app: one step, `y-belt`. the belt and the two belt clips of the tensioner
 - **the belt:** the CAD belt is one solid, around the motor pulley and the idler bearings, with its ends in the tensioner. the app slides it in from the side.
 - **p.91, "Steps 12 through 11":** the reference for the MK3S+/MK4 Y-carriage reads "Reference Chapter 7, Steps 12 through 11". the app keeps the numbers as printed.
 
+- **the alignment tool of p.70:** the CAD has `Bed Assembly (1):1/BA_Pulley_Align_Tool_Y_Axis` lying on the bed and no tool on the motor. the app draws it on the motor's face (z = 38.35) for the pulley step, placed by `tools/pulley-alignment.cjs` from the measurements in [04-xz-axis.md](04-xz-axis.md): the Y tool has the outline of the XZ tool. its two faces are marked U Bolts and Bearing Clips, each with an arrow, and its top Y. its lip is 13.65 to 19.65 mm above the foot at the place beside the U Bolts mark and 14.75 to 20.75 mm at the place beside the Bearing Clips mark. the CAD's pulley has its teeth 14.25 to 21.25 mm above the motor's face, so the Bearing Clips side puts the lip in the middle of the teeth, 0.5 mm from each flange, and the U Bolts side would put it 0.6 mm into a flange. the CAD's carriage has bearing clips, and p.70 draws that side. the tool stands on the screw hole at x = 199.6, y = 102.2, the hole the page draws it on: left of the side with the connector. the pulley on its way down the shaft passes 0.64 mm through the lip, as in chapter 04.
+- **the M3x30 SHCS of p.70:** the p.69 table lists none and `Y Motor_16T:1` holds none. the app borrows the solid of one of the X motor's (`X Motor - 16T:1/M3x30 SHCS v1:1`) and draws it in the tool for the step.
+
 ## not drawn
 
 in the manual and not in the CAD at its place:
 
-- the alignment tool of p.70 (Align_Tool_Y_Axis), the M3x30 SHCS that holds it and the threadlocker. listed in `y-motor-pulley` as items that are not drawn
+- the threadlocker of p.70. listed in `y-motor-pulley` as an item that is not drawn
 - the tape of the tip on p.87
 - the MK3 U-bolts, the 20T pulley and bracket, the V0S holders and tensioner
 
@@ -487,7 +490,6 @@ in the CAD and left out:
 |---|---|---|
 | `Y Motor_16T:1/LDO-42STH40-1684AC` | 1 | the second motor in the same place, see above |
 | `Bed Assembly:1/Prusa MK4 Y Carriage` | 1 | the second carriage in the same place, see above |
-| `Bed Assembly (1):1/BA_Pulley_Align_Tool_Y_Axis`, `BA_Pulley_Align_Tool_XZ_Axis` | 2 | tools lying on the bed, no page installs them |
 | `Bed Assembly:1/[a]_heat_set_practice v4` and its five `M3 Threaded Insert` | 6 | a practice piece lying on the bed |
 | `Bed Assembly (1):1/mgn12_rail_guide_x2` | 2 | tools of another chapter, lying on the bed |
 | `Y_Belts_Toothed:1/BeltPath` | 1 | a construction body |

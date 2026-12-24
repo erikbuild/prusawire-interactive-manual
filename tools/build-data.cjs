@@ -24,12 +24,8 @@ const boxOf = P => {
 //    They no longer carry the CAD faces, so their lines are found by angle alone.
 const hardware = JSON.parse(fs.readFileSync(path.join(root, 'build/hardware.json')));
 
-// World-space mesh of one placed instance: its proto mesh moved by the instance matrix.
-const worldCache = new Map();
-function worldMesh(i) {
-  if (worldCache.has(i)) return worldCache.get(i);
-  const inst = asm.instances[i];
-  const proto = hardware[inst.proto] || asm.protos[inst.proto], m = inst.matrix, P = proto.position;
+// The points of `P` moved by a 3x4 matrix.
+function movedBy(m, P) {
   const out = new Float64Array(P.length);
   for (let v = 0; v < P.length; v += 3) {
     const x = P[v], y = P[v + 1], z = P[v + 2];
@@ -37,14 +33,29 @@ function worldMesh(i) {
     out[v + 1] = m[4] * x + m[5] * y + m[6] * z + m[7];
     out[v + 2] = m[8] * x + m[9] * y + m[10] * z + m[11];
   }
+  return out;
+}
+// World-space mesh of one placed instance: its proto mesh moved by the instance matrix.
+const worldCache = new Map();
+function worldMesh(i) {
+  if (worldCache.has(i)) return worldCache.get(i);
+  const inst = asm.instances[i];
+  const proto = hardware[inst.proto] || asm.protos[inst.proto], m = inst.matrix;
   // A mirrored placement (negative determinant) flips the triangle winding.
   const det = m[0] * (m[5] * m[10] - m[6] * m[9]) - m[1] * (m[4] * m[10] - m[6] * m[8]) + m[2] * (m[4] * m[9] - m[5] * m[8]);
-  const res = {position: out, index: proto.index, faces: proto.faces, mirrored: det < 0};
+  const res = {position: movedBy(m, proto.position), index: proto.index, faces: proto.faces, mirrored: det < 0};
   worldCache.set(i, res);
   return res;
 }
+// The mesh of one of a part's instances where the part is drawn: where the CAD has it, moved by
+// the part's `placement` when it has one (a rigid move, so the winding stays).
+function drawnMesh(p, i) {
+  const mesh = worldMesh(i);
+  return p.placement ? {...mesh, position: movedBy(p.placement, mesh.position)} : mesh;
+}
 
-// 2. Every catalog instance exists, carries geometry and is used once.
+// 2. Every catalog instance exists, carries geometry and is used once. A temporary part borrows
+//    its instances: another part may have them.
 const byId = new Map(parts.map(p => [p.id, p]));
 if (byId.size !== parts.length) throw Error('duplicate part ids');
 const usedBy = new Map();
@@ -53,11 +64,12 @@ for (const p of parts) {
   for (const i of p.inst) {
     if (!asm.instances[i]) throw Error(`${p.id}: unknown instance ${i}`);
     if (!asm.protos[asm.instances[i].proto].index.length) throw Error(`${p.id}: instance ${i} has no triangles`);
+    if (p.temporary) continue;
     if (usedBy.has(i)) throw Error(`instance ${i} is in both ${usedBy.get(i)} and ${p.id}`);
     usedBy.set(i, p.id);
   }
 }
-console.log(`catalog: ${parts.length} parts from ${usedBy.size} of ${asm.instances.length} CAD instances`);
+console.log(`catalog: ${parts.length} parts from ${new Set(parts.flatMap(p => p.inst)).size} of ${asm.instances.length} CAD instances`);
 
 // 3. Fastener axes. Axis-aligned parts show two equal box sides; others use PCA.
 function axisOf(P) {
@@ -108,7 +120,7 @@ function axisOf(P) {
 const fastenerAxis = new Map();
 for (const p of parts) {
   if (p.kind !== 'bolt' && p.kind !== 'insert') continue;
-  const a = axisOf(worldMesh(p.inst[0]).position);
+  const a = axisOf(drawnMesh(p, p.inst[0]).position);
   fastenerAxis.set(p.id, a);
   p.axis = a.dir; p.length = a.length;
 }
@@ -164,7 +176,7 @@ const outParts = parts.map(p => {
   const verts = [], vmap = new Map(), tris = [], tface = [];
   let faceBase = 0;
   for (const i of p.inst) {
-    const m = worldMesh(i), P = m.position, I = m.index;
+    const m = drawnMesh(p, i), P = m.position, I = m.index;
     const remap = new Int32Array(P.length / 3);
     for (let v = 0; v < P.length / 3; v++) {
       const x = +P[3 * v].toFixed(3), y = +P[3 * v + 1].toFixed(3), z = +P[3 * v + 2].toFixed(3);
@@ -207,6 +219,7 @@ const outParts = parts.map(p => {
   const b = boxOf(verts);
   return {
     id: p.id, name: p.name, kind: p.kind, note: p.note || null, parent: p.parent || null, axis: p.axis || null,
+    ...(p.temporary ? {temporary: true} : {}),
     source: partSource(p.inst.map(i => asm.instances[i].path)),
     box: [b.mn.map(v => +v.toFixed(2)), b.mx.map(v => +v.toFixed(2))],
     pos: push(new Float32Array(verts)), idx: push(new Uint32Array(tris)), edges: push(new Uint32Array(feature))

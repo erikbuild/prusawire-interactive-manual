@@ -44,7 +44,9 @@ function helpers(asm) {
   const add = (id, name, inst, kind, extra = {}) => {
     inst = [].concat(inst);
     if (inst.some(i => i === undefined)) throw Error(`${id}: missing instance`);
-    inst.forEach(i => used.add(i));
+    // A temporary part (a tool a step uses and takes away again) borrows its instances: another
+    // part may have them, and `free` still offers them.
+    if (!extra.temporary) inst.forEach(i => used.add(i));
     parts.push({id, name, inst, kind, ...extra});
     return id;
   };
@@ -70,6 +72,24 @@ function helpers(asm) {
   const auto = (ids, phase = 0, gap = 0.08, start = 0) => ids.map((id, n) => ({id, vec: 'auto', phase, delay: start + n * gap}));
   const move = (ids, vec, phase = 0, gap = 0.1, start = 0) => [].concat(ids).map((id, n) => ({id, vec, phase, delay: start + n * gap}));
 
+  // The rigid move that carries the frame `from` onto the frame `to`, as the 3x4 matrix a part
+  // takes as `placement`: the move from where the CAD has the part to where it is drawn. A frame
+  // is {at, up, toward}: a point, the direction of the axis through it, and a point whose side
+  // of the axis fixes the turn about it.
+  const placement = (from, to) => {
+    const unit = v => { const l = Math.hypot(...v); return v.map(x => x / l); };
+    const axes = ({at, up, toward}) => {
+      const z = unit(up), d = toward.map((v, k) => v - at[k]), along = d[0] * z[0] + d[1] * z[1] + d[2] * z[2];
+      const x = unit(d.map((v, k) => v - along * z[k]));
+      return [x, [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]], z];
+    };
+    const A = axes(from), B = axes(to);
+    return [0, 1, 2].flatMap(r => {
+      const row = [0, 1, 2].map(c => B[0][r] * A[0][c] + B[1][r] * A[1][c] + B[2][r] * A[2][c]);
+      return [...row, to.at[r] - (row[0] * from.at[0] + row[1] * from.at[1] + row[2] * from.at[2])];
+    });
+  };
+
   const kinds = {
     frame: 'Frame', extrusion: 'Extrusions', primary: 'Printed, primary colour', accent: 'Printed, accent colour ([a] files)',
     motor: 'Motors', motion: 'Pulleys', bearing: 'Bearings', shim: 'Shims', bolt: 'Screws', washer: 'Washers',
@@ -83,7 +103,7 @@ function helpers(asm) {
   // name -> the ids of its root parts (everything else follows through `parent`).
   const assemblies = {};
 
-  return {asm, I, pick, free, at, center, inside, volume, meshVolume, dist, add, each, hostOf, part, parts, kinds, auto, move, assemblies};
+  return {asm, I, pick, free, at, center, inside, volume, meshVolume, dist, add, each, hostOf, part, parts, kinds, auto, move, placement, assemblies};
 }
 
 // options.chaptersDir: where the chapter modules are (default tools/chapters).

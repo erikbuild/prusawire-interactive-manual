@@ -38,6 +38,8 @@ function visibleSet(si) {
       else if (refOf(p.id) <= si && ancestors(p.id).some(a => s.bench.includes(a) || movers.has(a))) out.add(p.id);
     }
   } else for (const p of parts) if (refOf(p.id) <= si && !(mountStep.get(p.id) > si)) out.add(p.id);
+  // A temporary part (a tool a step borrows) shows only in the step that moves it.
+  for (const p of parts) if (p.temporary && refStep.get(p.id) !== si) out.delete(p.id);
   // Parts the step hides (the manual draws the page without them) go, with what they carry.
   for (const id of s.hide || []) out.delete(id);
   for (const id of [...out]) if (ancestors(id).some(a => !out.has(a))) out.delete(id);

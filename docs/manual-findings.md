@@ -14,7 +14,8 @@ places where the Prusawire 2026.R1 assembly manual ("updated 2026-07-28") disagr
 | 51 | "Prusa Frame + Z Motor Mount A" | every other page says "X Motor Mount" and "Z Motor Mount" | "Z motor mount" |
 | 53 | "the follow parts" | "the following parts" | "the following parts" |
 | 57, 59 | the same tip is titled LIGHT BAR MOUNT on p.57 and LIGHTING MOUNT on p.59 | | each title as printed |
-| 69, 70 | `pulley_alignment_jig` is listed twice, and p.70 calls it Align_Tool_Y_Axis | one tool | "Y alignment tool", not drawn |
+| 69, 70 | `pulley_alignment_jig` is listed twice, and p.70 calls it Align_Tool_Y_Axis | one tool | one "Y alignment tool" |
+| 69, 70 | p.70 uses an M3x30 SHCS | the p.69 table lists none | one M3x30 SHCS drawn for the step |
 | 71 | "Your X and Z motor mount may have different embossed text", on the Y motor page | probably "Y motor mount" | as printed |
 | 88 | label `y_rod_holder_back_left` | p.87 and the table: `rear` | parts "Y rod holder rear left/right", sections "Back Left/Right" |
 | 91 | "Reference Chapter 7, Steps 12 through 11" | the step range runs backwards | as printed |
@@ -63,7 +64,9 @@ places where the Prusawire 2026.R1 assembly manual ("updated 2026-07-28") disagr
 - p.54 shows the gantry on the rods and no direction. the app lowers it over the rod tops. right?
 - the CAD's MK4 idler blocks stand 0.9 mm clear of the top edge of the CAD's frame. intended?
 - the CAD stacks all four Z idler block variants in one place under one name. the app draws the one lettered "R1 D10mm MK4", like the single X block
-- each pulley step has a tip that describes the drawing: "On the page, the arrow beside the X (Z) on the tool points at the notch." it is not in the manual's text. keep or drop?
+- each pulley step has a tip that describes the drawing: "The arrow beside the X (Z) on the tool points at the notch." it is not in the manual's text. keep or drop?
+- pp. 43, 49 and 70 put the alignment tool on before the pulley. in the CAD the pulley's flanges are 13.9 mm wide and the tool's lip leaves 12.6 mm, so the pulley cannot pass the lip going straight down the shaft. is the tool meant to go on loosely, or after the pulley?
+- pp. 49 and 70 draw the tool on the screw hole left of the motor's connector side. does it matter which of the four holes is used? the app uses another one on the X and Z motors, so that the mark in use shows
 
 ### y axis and heatbed (pp. 67-101)
 
