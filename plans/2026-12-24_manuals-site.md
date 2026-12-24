@@ -36,15 +36,24 @@ files are taken as they are.
 
 ## steps
 
-- [ ] the site repository: a line for this manual on its root page, a row in its README
-- [ ] the publish tests first, seen failing against the script as it is. then the script
-- [ ] the browser test for the address first, seen failing. then `CANONICAL`, and the `deploy`
-      script with the site repository and the folder
-- [ ] the forwarding page, its tests first
-- [ ] `README.md`, `AGENTS.md`, `docs/CHANGELOG.md`
-- [ ] `npm run build`, `npm test`, commit, `npm run deploy`. the Positron folder is the same
-      tree before and after
-- [ ] check the live folder against `dist/` and in headless Chrome
-- [ ] push the forwarding page to this repository's `gh-pages`, and follow an old address with
-      a step in headless Chrome
-- [ ] the homepage of the repository, and the record here and in the Positron manual's plan
+- [x] the site repository: a line for this manual on its root page, a row in its README
+      (`29444db` on its `main`)
+- [x] the publish tests first, seen failing against the script as it was: 17 of 21. then the
+      script, taken as it is: 20 of 21, the last one waiting for the folder below
+- [x] the browser test for the address first, seen failing on the first address. then
+      `CANONICAL`, and the `deploy` script with the site repository and the folder: 21 of 21
+- [x] the forwarding page, its tests first: seen failing for the missing page
+- [x] `README.md`, `AGENTS.md`, `docs/CHANGELOG.md`
+- [x] `npm run build` (the model file is unchanged, `model-12b7261fac.bin`), `npm test` 142 of
+      142, `make preflight` clean, commits `e3ac9dc` and `f2c1bfe`, `npm run deploy`. the site
+      branch is one commit, `d6fb45f`, "publish prusawire-r1 built from f2c1bfe". the Positron
+      folder is the same tree before and after, `ea564a9`
+- [x] the live folder is byte-identical to `dist/` (`index.html` 421,370 bytes,
+      `model-12b7261fac.bin` 11,034,512 bytes). in headless Chrome it loads and draws the model,
+      shows 193 steps, names its new address and opens `#feet-tnuts`, no page errors. the root
+      page lists both manuals, and the Positron's page is still byte-identical to its build
+- [x] the forwarding page is the only commit of this repository's `gh-pages`, `f9c817d`. in
+      headless Chrome `https://erikbuild.github.io/prusawire-interactive-manual/#feet-tnuts`
+      lands on `https://manuals.positron3d.com/prusawire-r1/#feet-tnuts` and shows that step.
+      the commands of the push are in the Positron manual's plan
+- [x] the homepage of the repository, and the record here and in the Positron manual's plan
