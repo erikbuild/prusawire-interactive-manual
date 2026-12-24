@@ -88,7 +88,7 @@ needs Node 24 (pinned in `.node-version`), [uv](https://docs.astral.sh/uv/) for 
 - **exploded view:** pull the whole printer apart along its assembly paths with the spacing slider
 - **parts:** click any part to see its name and jump to the step that installs it. isolate or recolour it. *Configure* lists the parts and hardware
 - **navigation:** drag to orbit, scroll to zoom, right-drag or the hand tool (H) to move the drawing
-- **display:** linework styles, filled or outline parts, filament colours, line colour, light and dark mode
+- **display:** linework styles, filled or outline parts, filament colours, line colour, light and dark mode. *Reduce motion* opens each step assembled and holds the camera and the front page still. it starts at the system's reduce-motion setting
 - **export:** save the current view as SVG, PNG or PDF (A3 hidden-line drawing)
 - **deep links:** every step has its own address, for example `#feet-tnuts`
 

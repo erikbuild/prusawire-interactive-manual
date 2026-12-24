@@ -1,5 +1,11 @@
 # changelog
 
+## 2026-12-24
+
+### added
+
+- display: a *Reduce motion* switch. with it on, each step opens assembled, the camera jumps to each step's view instead of turning and zooming to it, the front page does not loop and the last step does not turn the printer or drop confetti. Replay still plays a step's move. it starts at the system's reduce-motion setting, which turned all of this off before, and *Reset everything* keeps it
+
 ## 2026-12-23
 
 ### added

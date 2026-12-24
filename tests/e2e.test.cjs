@@ -1,5 +1,5 @@
-// ABOUTME: End-to-end test of the built site (dist/) in headless Chrome: the page loads the model,
-// ABOUTME: draws it, walks through every step with the Next button, and opens a step by its address.
+// ABOUTME: End-to-end test of the built site (dist/) in headless Chrome: the page loads the model, walks every
+// ABOUTME: step, opens a step by its address, counts the parts list and keeps still with Reduce motion on.
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const {serve, launch, sleep} = require('./support/browser.cjs');
-const {decode, inkedPixels} = require('./support/png.cjs');
+const {decode, inkedPixels, changedPixels} = require('./support/png.cjs');
 
 const dist = path.join(__dirname, '../dist');
 if (!fs.existsSync(path.join(dist, 'index.html'))) throw Error('dist/index.html is missing: run `npm run build` first');
@@ -169,6 +169,182 @@ test('the parts list adds up an item each step uses up, and counts a reused item
 
   assert.equal(rows.get('Zip tie'), 5);
   assert.equal(rows.get('Test jig'), 2);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+// ---------- Reduce motion ----------
+const MOTION_SWITCH = `document.getElementById('opt-motion')?.checked`;
+// The Reduce motion choice the page saved, or null when it saved none.
+const STORED_MOTION = `JSON.parse(localStorage.getItem('prusawire-2026-r1-manual-v1') || '{}').motion ?? null`;
+const SCRUB = `Number(document.getElementById('scrub').value)`;
+const PLAYING = `document.getElementById('play').classList.contains('playing')`;
+const SPACING = `Number(document.getElementById('explode').value)`;
+const CONFETTI = `document.getElementById('confetti').childElementCount`;
+const SWITCH_TRANSITION = `getComputedStyle(document.querySelector('.switch span')).transitionDuration`;
+const click = id => `document.getElementById('${id}').click()`;
+// Clicks Next and reads the step's move in the same task, before the page draws another frame.
+const NEXT = `(() => { document.getElementById('next').click(); return {scrub: ${SCRUB}, playing: ${PLAYING}}; })()`;
+// Resolves after the page has drawn `n` frames.
+const frames = n => `new Promise(done => { let left = ${n}; const next = () => --left ? requestAnimationFrame(next) : done(); requestAnimationFrame(next); })`;
+
+// The built site on an address of the test's own. The page saves the viewer's choices per
+// address, so a choice one test makes does not reach another.
+async function ownSite(t) {
+  const own = await serve(dist);
+  t.after(() => own.close());
+  return own.url;
+}
+// Flips the Reduce motion switch as a viewer does: opens Display, clicks the switch, closes Display.
+async function flipReduceMotion(page) {
+  await page.evaluate(`(() => {
+    const display = document.querySelector('[data-panel="display"]');
+    display.click(); document.getElementById('opt-motion')?.click(); display.click();
+  })()`);
+}
+// How many pixels of the drawing change in a second. It starts once the page has had time to
+// settle the frame after a click (the step card's new height reframes the view after 120 ms).
+async function drawingChange(page) {
+  await sleep(400);
+  await page.evaluate(frames(3));
+  const before = decode(await page.screenshot());
+  await sleep(1000);
+  return changedPixels(before, decode(await page.screenshot()), DRAWING);
+}
+
+test('the Reduce motion switch starts at the system setting and follows it', async t => {
+  const url = await ownSite(t);
+  const page = await browser.open(url);
+  await page.waitFor(LOADED);
+  const withoutPreference = await page.evaluate(MOTION_SWITCH);
+  await page.emulateMedia({'prefers-reduced-motion': 'reduce'});
+  await page.evaluate(frames(2));
+  const afterSystemChange = await page.evaluate(MOTION_SWITCH);
+  const reducing = await browser.open(url, {media: {'prefers-reduced-motion': 'reduce'}});
+  await reducing.waitFor(LOADED);
+  const withReduce = await reducing.evaluate(MOTION_SWITCH);
+
+  assert.equal(withoutPreference, false);
+  assert.equal(afterSystemChange, true);
+  assert.equal(withReduce, true);
+  assert.deepEqual([...page.errors, ...reducing.errors], []);
+  await page.close(); await reducing.close();
+});
+
+test('with Reduce motion on, a step opens assembled and the drawing holds still', async t => {
+  const url = await ownSite(t);
+  // Three steps in a row that move parts: the page opens on the first, Next goes to the second
+  // with the switch off and to the third with it on.
+  const first = model.steps.findIndex((s, i) => s.movers.length && model.steps[i + 1]?.movers.length && model.steps[i + 2]?.movers.length);
+  const page = await browser.open(`${url}#${model.steps[first].id}`);
+  await page.waitFor(LOADED);
+  await page.waitFor(`${SCRUB} === 1000`, 20000);
+
+  const switchOff = {...await page.evaluate(NEXT), change: await drawingChange(page)};
+  await page.waitFor(`${SCRUB} === 1000`, 20000);
+  await flipReduceMotion(page);
+  const switchOn = {...await page.evaluate(NEXT), change: await drawingChange(page)};
+  await page.evaluate(click('replay'));
+  const replaying = await page.evaluate(PLAYING);
+
+  assert.equal(switchOff.scrub, 0, 'with the switch off, Next does not start the move');
+  assert.equal(switchOff.playing, true);
+  assert.ok(switchOff.change > 0, 'with the switch off, the drawing does not move after Next');
+  assert.deepEqual(switchOn, {scrub: 1000, playing: false, change: 0});
+  assert.equal(replaying, true, 'Replay does not play the move with the switch on');
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('the Reduce motion switch stops the front page loop and stays on after a reload', async t => {
+  const url = await ownSite(t);
+  const page = await browser.open(url);
+  await page.waitFor(LOADED);
+  // The loop starts from the assembled printer and moves the Spacing slider as it explodes it.
+  await page.waitFor(`${SPACING} > 0`, 15000);
+
+  await flipReduceMotion(page);
+  await page.evaluate(frames(1));
+  const atFlip = await page.evaluate(SPACING);
+  await sleep(500);
+  await page.evaluate(frames(3));
+  const halfASecondLater = await page.evaluate(SPACING);
+  const again = await browser.open(url);
+  await again.waitFor(LOADED);
+  const onReload = {motion: await again.evaluate(MOTION_SWITCH), spacing: await again.evaluate(SPACING)};
+  await sleep(3000);
+  const threeSecondsLater = await again.evaluate(SPACING);
+
+  assert.equal(halfASecondLater, atFlip, 'the loop goes on after the switch is flipped on');
+  assert.deepEqual(onReload, {motion: true, spacing: 70});
+  assert.equal(threeSecondsLater, 70, 'the loop runs after a reload with the switch on');
+  assert.deepEqual([...page.errors, ...again.errors], []);
+  await page.close(); await again.close();
+});
+
+test('with Reduce motion on, the last step drops no confetti and holds still, also on Replay', async t => {
+  const url = await ownSite(t);
+  const last = model.steps.at(-1);
+  assert.equal(last.finale, true);
+  const page = await browser.open(`${url}#${last.id}`);
+  await page.waitFor(LOADED);
+  const confettiSwitchOff = await page.evaluate(CONFETTI);
+  const changeSwitchOff = await drawingChange(page);
+
+  await flipReduceMotion(page);
+  const confettiAtFlip = await page.evaluate(CONFETTI);
+  const changeAfterFlip = await drawingChange(page);
+  const again = await browser.open(`${url}#${last.id}`);
+  await again.waitFor(LOADED);
+  const confettiSwitchOn = await again.evaluate(CONFETTI);
+  const changeSwitchOn = await drawingChange(again);
+  await again.evaluate(click('replay'));
+  const confettiOnReplay = await again.evaluate(CONFETTI);
+  const changeOnReplay = await drawingChange(again);
+
+  assert.equal(confettiSwitchOff, 90);
+  assert.ok(changeSwitchOff > 0, 'with the switch off, the last step does not turn the printer');
+  assert.deepEqual({confettiAtFlip, changeAfterFlip}, {confettiAtFlip: 0, changeAfterFlip: 0});
+  assert.deepEqual({confettiSwitchOn, changeSwitchOn}, {confettiSwitchOn: 0, changeSwitchOn: 0});
+  assert.deepEqual({confettiOnReplay, changeOnReplay}, {confettiOnReplay: 0, changeOnReplay: 0});
+  assert.deepEqual([...page.errors, ...again.errors], []);
+  await page.close(); await again.close();
+});
+
+test('the Reduce motion switch saves only a choice that differs from the system, and stops the panel switches sliding', async t => {
+  const url = await ownSite(t);
+  const state = async page => ({stored: await page.evaluate(STORED_MOTION), transition: await page.evaluate(SWITCH_TRANSITION)});
+  const page = await browser.open(url);
+  await page.waitFor(LOADED);
+  await flipReduceMotion(page);
+  const onAgainstSystem = await state(page);
+  await flipReduceMotion(page);
+  const offWithSystem = await state(page);
+  const reducing = await browser.open(url, {media: {'prefers-reduced-motion': 'reduce'}});
+  await reducing.waitFor(LOADED);
+  await flipReduceMotion(reducing);
+  const offAgainstSystem = await state(reducing);
+  await flipReduceMotion(reducing);
+  const onWithSystem = await state(reducing);
+
+  assert.deepEqual(onAgainstSystem, {stored: 'reduce', transition: '0s'});
+  assert.deepEqual(offWithSystem, {stored: null, transition: '0.15s'});
+  assert.deepEqual(offAgainstSystem, {stored: 'full', transition: '0.15s'});
+  assert.deepEqual(onWithSystem, {stored: null, transition: '0s'});
+  assert.deepEqual([...page.errors, ...reducing.errors], []);
+  await page.close(); await reducing.close();
+});
+
+test('Reset everything keeps the Reduce motion switch on', async t => {
+  const url = await ownSite(t);
+  const page = await browser.open(url);
+  await page.waitFor(LOADED);
+  await flipReduceMotion(page);
+
+  await page.evaluate(click('reset-all'));
+
+  assert.equal(await page.evaluate(MOTION_SWITCH), true);
+  assert.equal(await page.evaluate(STORED_MOTION), 'reduce');
   assert.deepEqual(page.errors, []);
   await page.close();
 });

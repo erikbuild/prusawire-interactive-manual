@@ -286,7 +286,8 @@ body[data-mode="explore"] .explore-body { display: block; }
   #rotate { display: grid; }
   #rotate[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--panel); }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion="full"]) * { transition: none !important; } }
+:root[data-motion="reduce"] * { transition: none !important; }
 </style>
 
 <canvas id="view" aria-label="3D line drawing of the Prusawire. Drag to orbit, scroll to zoom, click a part to identify it."></canvas>
@@ -401,6 +402,7 @@ body[data-mode="explore"] .explore-body { display: block; }
   <div class="row"><div class="lbl">Part labels</div><label class="switch"><input type="checkbox" id="opt-labels"><span></span></label></div>
   <div class="row"><div class="lbl">Assembly trails</div><label class="switch"><input type="checkbox" id="opt-trails"><span></span></label></div>
   <div class="row"><div class="lbl">Camera follows steps</div><label class="switch"><input type="checkbox" id="opt-follow"><span></span></label></div>
+  <div class="row"><div class="lbl">Reduce motion<small>Steps open assembled, the camera jumps</small></div><label class="switch"><input type="checkbox" id="opt-motion"><span></span></label></div>
 </section>
 
 <section class="panel" id="panel-parts" hidden aria-label="Parts">

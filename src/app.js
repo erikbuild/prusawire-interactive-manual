@@ -31,7 +31,7 @@ const PREF_KEY = 'prusawire-2026-r1-manual-v1';
 const defaults = {
   highlight: true,
   fill: true, primary: '#2b2f33', accent: '#ea7a1e',
-  linework: 'patent', context: 'faded', labels: true, trails: true, follow: true, theme: 'system', hue: null
+  linework: 'patent', context: 'faded', labels: true, trails: true, follow: true, theme: 'system', motion: 'system', hue: null
 };
 let prefs = {...defaults};
 try {
@@ -71,6 +71,11 @@ function readTokens() {
     T[k] = new THREE.Color(cs.getPropertyValue('--' + k).trim() || '#000');
   T.dark = T.paper.getHSL({}).l < 0.5;
 }
+
+// ---------- motion ----------
+// Reduce motion follows the system setting until the viewer flips the switch in Display.
+const motionMql = matchMedia('(prefers-reduced-motion: reduce)');
+const reducedMotion = () => prefs.motion === 'system' ? motionMql.matches : prefs.motion === 'reduce';
 
 // ---------- model binary ----------
 // The website loads the gzip file next to the page; the self-contained preview embeds it as base64.
@@ -460,7 +465,7 @@ function placeCamera(target, az, el, zoom) {
 }
 function animateCameraTo(goal, instant) {
   const from = {...currentAngles(), target: controls.target.clone(), zoom: camera.zoom};
-  if (instant || matchMedia('(prefers-reduced-motion: reduce)').matches) { placeCamera(goal.target, goal.az, goal.el, goal.zoom); camAnim = null; return; }
+  if (instant || reducedMotion()) { placeCamera(goal.target, goal.az, goal.el, goal.zoom); camAnim = null; return; }
   let daz = goal.az - from.az; daz = ((daz + 540) % 360) - 180;
   camAnim = {from, goal, daz, t0: performance.now(), dur: 900 / (autoplay ? autoSpeed : 1)};
 }
@@ -690,7 +695,7 @@ function updateScrub() {
 function goStep(i, opts = {}) {
   stepIndex = Math.max(0, Math.min(steps.length - 1, i));
   isolated = null;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce = reducedMotion();
   time = opts.end || reduce ? 1e9 : 0;
   playing = !opts.end && !reduce && duration(steps[stepIndex]) > 0;
   applyPose(); restyle(); renderStepCard();
@@ -746,6 +751,10 @@ function bindOptions() {
     $('opt-labels').checked = prefs.labels;
     $('opt-trails').checked = prefs.trails;
     $('opt-follow').checked = prefs.follow;
+    $('opt-motion').checked = reducedMotion();
+    // The css reads the system setting itself; the attribute says when the switch differs from it.
+    if (prefs.motion === 'system') document.documentElement.removeAttribute('data-motion');
+    else document.documentElement.setAttribute('data-motion', prefs.motion);
     $('opt-hue').value = prefs.hue ?? 210;
     $('hue-state').textContent = prefs.hue === null ? 'Graphite' : `Hue ${prefs.hue}°`;
     for (const [k, el] of [['primary', $('sw-primary')], ['accent', $('sw-accent')]])
@@ -764,10 +773,18 @@ function bindOptions() {
   $('opt-labels').addEventListener('change', e => { prefs.labels = e.target.checked; savePrefs(); dirty = true; });
   $('opt-trails').addEventListener('change', e => { prefs.trails = e.target.checked; savePrefs(); updateTrails(); dirty = true; });
   $('opt-follow').addEventListener('change', e => { prefs.follow = e.target.checked; savePrefs(); if (prefs.follow) frameCurrent(); });
+  // Landing on the system's own setting goes back to following the system. Turning it on stops
+  // the motion that does not end by itself: the front page loop and the last step's turning.
+  $('opt-motion').addEventListener('change', e => {
+    prefs.motion = e.target.checked === motionMql.matches ? 'system' : e.target.checked ? 'reduce' : 'full';
+    savePrefs(); sync();
+    if (reducedMotion()) { stopIntro(); startFinale(false); }
+  });
+  motionMql.addEventListener?.('change', sync);
   $('opt-hue').addEventListener('input', e => { prefs.hue = +e.target.value; savePrefs(); sync(); restyle(); });
   $('hue-reset').addEventListener('click', () => { prefs.hue = null; for (const p of parts) p.hue = null; savePrefs(); sync(); restyle(); });
   $('reset-all').addEventListener('click', () => {
-    prefs = {...defaults, theme: prefs.theme}; savePrefs(); for (const p of parts) p.hue = null;
+    prefs = {...defaults, theme: prefs.theme, motion: prefs.motion}; savePrefs(); for (const p of parts) p.hue = null;
     rebuildSteps(); isolated = null; selected = null; sync(); restyle(); stepIndex = 0; setMode('explore'); renderBom();
   });
   sync();
@@ -866,7 +883,7 @@ $('explode').addEventListener('input', e => {
 $('prev').addEventListener('click', () => goStep(stepIndex - 1));
 $('next').addEventListener('click', () => goStep(stepIndex + 1));
 $('replay').addEventListener('click', () => {
-  if (steps[stepIndex].finale) { frameCurrent(); startFinale(true, matchMedia('(prefers-reduced-motion: reduce)').matches); return; }
+  if (steps[stepIndex].finale) { frameCurrent(); startFinale(true, reducedMotion()); return; }
   time = 0; playing = true; holdUntil = 0; applyPose(); updateScrub();
 });
 $('play').addEventListener('click', () => {
@@ -985,7 +1002,7 @@ function cullTiny(moving) {
 const INTRO = {from: {az: -58, el: 22, explode: 0}, to: {az: 118, el: 20, explode: 1.5}, rest: 2.5, move: 6, hold: 7};
 let intro = null;
 function startIntro() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (reducedMotion()) return;
   intro = {t0: performance.now()};
   introFrames();
   introPose(performance.now());

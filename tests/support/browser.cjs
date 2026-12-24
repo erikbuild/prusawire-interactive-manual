@@ -1,5 +1,5 @@
 // ABOUTME: Drives headless Chrome over the DevTools Protocol for the end-to-end tests: serves a
-// ABOUTME: directory over HTTP, opens pages, evaluates scripts, takes screenshots, collects page errors.
+// ABOUTME: directory over HTTP, opens pages, sets media features, evaluates scripts, takes screenshots, collects page errors.
 
 const {spawn} = require('node:child_process');
 const fs = require('node:fs');
@@ -10,6 +10,9 @@ const path = require('node:path');
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const CONTENT_TYPES = {'.html': 'text/html; charset=utf-8', '.bin': 'application/octet-stream', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png'};
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+// The page follows the system's colour scheme and motion setting; they are pinned so a test does not
+// depend on the machine it runs on.
+const PINNED_MEDIA = {'prefers-color-scheme': 'light', 'prefers-reduced-motion': 'no-preference'};
 
 // Serves the files of `dir` on a free local port. Resolves to {url, close}.
 function serve(dir) {
@@ -26,7 +29,8 @@ function serve(dir) {
   })));
 }
 
-// Starts headless Chrome. Resolves to {open, close}; `open(url, {width, height})` resolves to a page.
+// Starts headless Chrome. Resolves to {open, close}; `open(url, {width, height, media})` resolves to a page.
+// `media` sets media features over the pinned ones, such as {'prefers-reduced-motion': 'reduce'}.
 async function launch() {
   if (!fs.existsSync(CHROME)) throw Error(`Chrome not found at ${CHROME}. Set CHROME to a Chromium-family browser.`);
   const port = 9400 + Math.floor(Math.random() * 400);
@@ -40,7 +44,7 @@ async function launch() {
     throw Error('Chrome did not start');
   };
 
-  async function open(url, {width = 1400, height = 900} = {}) {
+  async function open(url, {width = 1400, height = 900, media = {}} = {}) {
     const tab = await endpoint('/json/new?about:blank', 'PUT');
     const ws = new WebSocket(tab.webSocketDebuggerUrl);
     await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject; });
@@ -77,12 +81,13 @@ async function launch() {
       if (file) { fs.mkdirSync(path.dirname(file), {recursive: true}); fs.writeFileSync(file, png); }
       return png;
     };
+    // Sets media features over the pinned ones. Each call replaces the features the last one set.
+    const emulateMedia = features => send('Emulation.setEmulatedMedia', {features: Object.entries({...PINNED_MEDIA, ...features}).map(([name, value]) => ({name, value}))});
     await send('Runtime.enable');
     await send('Log.enable');
     await send('Page.enable');
     await send('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor: 1, mobile: false});
-    // The page follows the system's colour scheme; pin it so screenshots do not depend on the machine.
-    await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-color-scheme', value: 'light'}]});
+    await emulateMedia(media);
     // Chrome answers with a line of text, not JSON.
     const close = async () => { await fetch(`http://127.0.0.1:${port}/json/close/${tab.id}`); };
     // The page is handed over once its load event has fired. Before that only the first pieces
@@ -91,7 +96,7 @@ async function launch() {
     const {errorText} = await send('Page.navigate', {url});
     if (errorText) { await close(); throw Error(`could not open ${url}: ${errorText}`); }
     await loaded;
-    return {evaluate, waitFor, screenshot, errors, close};
+    return {evaluate, waitFor, screenshot, emulateMedia, errors, close};
   }
 
   // Chrome writes to its profile until it has exited, so the profile is removed only after that.

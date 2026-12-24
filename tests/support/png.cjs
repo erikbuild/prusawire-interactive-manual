@@ -51,4 +51,15 @@ function inkedPixels({width, channels, pixels}, {x, y, w, h}) {
   return inked;
 }
 
-module.exports = {decode, inkedPixels};
+// The number of pixels in the rectangle whose colour differs between two images of the same size.
+function changedPixels(a, b, {x, y, w, h}) {
+  const at = (px, py) => (py * a.width + px) * a.channels;
+  let changed = 0;
+  for (let py = y; py < y + h; py++) for (let px = x; px < x + w; px++) {
+    const i = at(px, py);
+    if (a.pixels[i] !== b.pixels[i] || a.pixels[i + 1] !== b.pixels[i + 1] || a.pixels[i + 2] !== b.pixels[i + 2]) changed++;
+  }
+  return changed;
+}
+
+module.exports = {decode, inkedPixels, changedPixels};
