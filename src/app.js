@@ -74,8 +74,12 @@ function readTokens() {
 
 // ---------- motion ----------
 // Reduce motion follows the system setting until the viewer flips the switch in Display.
+// The system setting is read once and then kept from its change events: the front page loop asks
+// every frame, and Chrome sends no event to a list whose `matches` was read after the change.
 const motionMql = matchMedia('(prefers-reduced-motion: reduce)');
-const reducedMotion = () => prefs.motion === 'system' ? motionMql.matches : prefs.motion === 'reduce';
+let systemReducesMotion = motionMql.matches;
+motionMql.addEventListener?.('change', e => { systemReducesMotion = e.matches; });
+const reducedMotion = () => prefs.motion === 'system' ? systemReducesMotion : prefs.motion === 'reduce';
 
 // ---------- model binary ----------
 // The website loads the gzip file next to the page; the self-contained preview embeds it as base64.
@@ -776,12 +780,12 @@ function bindOptions() {
   $('opt-trails').addEventListener('change', e => { prefs.trails = e.target.checked; savePrefs(); updateTrails(); dirty = true; });
   $('opt-follow').addEventListener('change', e => { prefs.follow = e.target.checked; savePrefs(); if (prefs.follow) frameCurrent(); });
   // The Display switch and the top bar button both set Reduce motion. Landing on the system's own
-  // setting goes back to following the system. Turning it on stops the motion that does not end
-  // by itself: the front page loop and the last step's turning.
+  // setting goes back to following the system. Turning it on stops the last step's turning,
+  // which does not end by itself. The front page loop reads the setting itself.
   const setReducedMotion = on => {
-    prefs.motion = on === motionMql.matches ? 'system' : on ? 'reduce' : 'full';
+    prefs.motion = on === systemReducesMotion ? 'system' : on ? 'reduce' : 'full';
     savePrefs(); sync();
-    if (reducedMotion()) { stopIntro(); startFinale(false); }
+    if (reducedMotion()) startFinale(false);
   };
   $('opt-motion').addEventListener('change', e => setReducedMotion(e.target.checked));
   $('motion-toggle').addEventListener('click', () => setReducedMotion(!reducedMotion()));
@@ -1004,10 +1008,10 @@ function cullTiny(moving) {
 // ---------- intro ----------
 // On load the exploded view plays a loop: the assembled printer from the front right turns to
 // the back left while it explodes to 150%, holds, then plays back. Any interaction stops it.
+// With Reduce motion on the loop waits on its first frame, the assembled printer.
 const INTRO = {from: {az: -58, el: 22, explode: 0}, to: {az: 118, el: 20, explode: 1.5}, rest: 2.5, move: 6, hold: 7};
 let intro = null;
 function startIntro() {
-  if (reducedMotion()) return;
   intro = {t0: performance.now()};
   introFrames();
   introPose(performance.now());
@@ -1021,9 +1025,13 @@ function introFrames() {
     return frameBox(box, az, el);
   };
   intro.a = frameAt(INTRO.from); intro.b = frameAt(INTRO.to);
+  intro.waiting = false;
 }
 function stopIntro() { intro = null; }
 function introPose(now) {
+  // While it waits the loop keeps its clock at the start and sets the first frame's pose once.
+  if (reducedMotion()) { intro.t0 = now; if (intro.waiting) return; }
+  intro.waiting = reducedMotion();
   const {rest, move, hold} = INTRO, cycle = rest + move + hold + move;
   const t = ((now - intro.t0) / 1000) % cycle;
   const k = t < rest ? 0 : t < rest + move ? ease((t - rest) / move) : t < rest + move + hold ? 1 : 1 - ease((t - rest - move - hold) / move);

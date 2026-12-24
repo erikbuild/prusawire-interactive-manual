@@ -1,5 +1,5 @@
 // ABOUTME: Drives headless Chrome over the DevTools Protocol for the end-to-end tests: serves a
-// ABOUTME: directory over HTTP, opens pages, sets media features, evaluates scripts, takes screenshots, collects page errors.
+// ABOUTME: directory over HTTP, opens and resizes pages, sets media features, evaluates scripts, takes screenshots, collects page errors.
 
 const {spawn} = require('node:child_process');
 const fs = require('node:fs');
@@ -83,10 +83,12 @@ async function launch() {
     };
     // Sets media features over the pinned ones. Each call replaces the features the last one set.
     const emulateMedia = features => send('Emulation.setEmulatedMedia', {features: Object.entries({...PINNED_MEDIA, ...features}).map(([name, value]) => ({name, value}))});
+    // Sets the size of the page's window.
+    const resize = (width, height) => send('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor: 1, mobile: false});
     await send('Runtime.enable');
     await send('Log.enable');
     await send('Page.enable');
-    await send('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor: 1, mobile: false});
+    await resize(width, height);
     await emulateMedia(media);
     // Chrome answers with a line of text, not JSON.
     const close = async () => { await fetch(`http://127.0.0.1:${port}/json/close/${tab.id}`); };
@@ -96,7 +98,7 @@ async function launch() {
     const {errorText} = await send('Page.navigate', {url});
     if (errorText) { await close(); throw Error(`could not open ${url}: ${errorText}`); }
     await loaded;
-    return {evaluate, waitFor, screenshot, emulateMedia, errors, close};
+    return {evaluate, waitFor, screenshot, emulateMedia, resize, errors, close};
   }
 
   // Chrome writes to its profile until it has exited, so the profile is removed only after that.

@@ -202,15 +202,21 @@ async function flipReduceMotion(page) {
     display.click(); document.getElementById('opt-motion')?.click(); display.click();
   })()`);
 }
-// How many pixels of the drawing change in a second. It starts once the page has had time to
-// settle the frame after a click (the step card's new height reframes the view after 120 ms).
-async function drawingChange(page) {
+// The page's pixels once it has had time to settle the frame after a click or a new window size
+// (a new height of the step card or the window reframes the view after 120 ms).
+async function settledShot(page) {
   await sleep(400);
   await page.evaluate(frames(3));
-  const before = decode(await page.screenshot());
+  return decode(await page.screenshot());
+}
+// How many pixels of the drawing change in a second, once the page has settled.
+async function drawingChange(page) {
+  const before = await settledShot(page);
   await sleep(1000);
   return changedPixels(before, decode(await page.screenshot()), DRAWING);
 }
+// Moves the Spacing slider as a viewer does.
+const setSpacing = percent => `(() => { const s = document.getElementById('explode'); s.value = ${percent}; s.dispatchEvent(new Event('input', {bubbles: true})); })()`;
 
 test('the Reduce motion switch starts at the system setting and follows it', async t => {
   const url = await ownSite(t);
@@ -256,7 +262,7 @@ test('with Reduce motion on, a step opens assembled and the drawing holds still'
   await page.close();
 });
 
-test('the Reduce motion switch stops the front page loop and stays on after a reload', async t => {
+test('the Reduce motion switch shows the front page assembled and still, and stays on after a reload', async t => {
   const url = await ownSite(t);
   const page = await browser.open(url);
   await page.waitFor(LOADED);
@@ -264,22 +270,99 @@ test('the Reduce motion switch stops the front page loop and stays on after a re
   await page.waitFor(`${SPACING} > 0`, 15000);
 
   await flipReduceMotion(page);
-  await page.evaluate(frames(1));
+  await page.evaluate(frames(2));
   const atFlip = await page.evaluate(SPACING);
-  await sleep(500);
-  await page.evaluate(frames(3));
-  const halfASecondLater = await page.evaluate(SPACING);
+  const change = await drawingChange(page);
   const again = await browser.open(url);
   await again.waitFor(LOADED);
   const onReload = {motion: await again.evaluate(MOTION_SWITCH), spacing: await again.evaluate(SPACING)};
-  await sleep(3000);
-  const threeSecondsLater = await again.evaluate(SPACING);
+  // The loop rests 2.5 s on the assembled printer before it explodes it.
+  await sleep(4500);
+  const pastTheRest = await again.evaluate(SPACING);
 
-  assert.equal(halfASecondLater, atFlip, 'the loop goes on after the switch is flipped on');
-  assert.deepEqual(onReload, {motion: true, spacing: 70});
-  assert.equal(threeSecondsLater, 70, 'the loop runs after a reload with the switch on');
+  assert.equal(atFlip, 0, 'the front page stays exploded after the switch is flipped on');
+  assert.equal(change, 0, 'the front page moves after the switch is flipped on');
+  assert.deepEqual(onReload, {motion: true, spacing: 0});
+  assert.equal(pastTheRest, 0, 'the loop runs after a reload with the switch on');
   assert.deepEqual([...page.errors, ...again.errors], []);
   await page.close(); await again.close();
+});
+
+test('with Reduce motion on, the front page draws the printer at no spacing, also after the window changes size', async t => {
+  const url = await ownSite(t);
+  const page = await browser.open(url, {media: {'prefers-reduced-motion': 'reduce'}});
+  await page.waitFor(LOADED);
+  await sleep(1000);
+
+  const onLoad = await settledShot(page);
+  await page.resize(1200, 800);
+  await settledShot(page);
+  await page.resize(1400, 900);
+  const resizedAndBack = await settledShot(page);
+  // The Spacing slider does not move the camera: back at 0 it draws the same picture only if
+  // that picture was drawn at no spacing.
+  await page.evaluate(setSpacing(150));
+  const spread = await settledShot(page);
+  await page.evaluate(setSpacing(0));
+  const closed = await settledShot(page);
+
+  assert.equal(changedPixels(onLoad, resizedAndBack, DRAWING), 0, 'the drawing is another one after the window changed size and back');
+  assert.ok(changedPixels(onLoad, spread, DRAWING) > 0, 'the Spacing slider does not change the drawing');
+  assert.equal(changedPixels(onLoad, closed, DRAWING), 0, 'the front page is not drawn at no spacing');
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('turning Reduce motion off on the front page starts the loop from the assembled printer', async t => {
+  const url = await ownSite(t);
+  const page = await browser.open(url, {media: {'prefers-reduced-motion': 'reduce'}});
+  await page.waitFor(LOADED);
+  // Twice the loop's rest on the assembled printer: a loop that had kept time unseen would be exploding it.
+  await sleep(5000);
+
+  await page.evaluate(click('motion-toggle'));
+  await page.evaluate(frames(2));
+  const atFlip = await page.evaluate(SPACING);
+  await page.waitFor(`${SPACING} > 0`, 15000);
+
+  assert.equal(atFlip, 0, 'the loop does not start from the assembled printer');
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('the front page goes assembled and the switch goes on when the system turns reduce motion on', async t => {
+  const url = await ownSite(t);
+  const page = await browser.open(url);
+  await page.waitFor(LOADED);
+  await page.waitFor(`${SPACING} > 0`, 15000);
+
+  await page.emulateMedia({'prefers-reduced-motion': 'reduce'});
+  await page.evaluate(frames(2));
+  const followed = {spacing: await page.evaluate(SPACING), motionSwitch: await page.evaluate(MOTION_SWITCH)};
+
+  assert.deepEqual(followed, {spacing: 0, motionSwitch: true});
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('the Reduce motion switch leaves a spacing the viewer has set', async t => {
+  const url = await ownSite(t);
+  const page = await browser.open(url);
+  await page.waitFor(LOADED);
+  await page.evaluate(setSpacing(120));
+
+  await page.evaluate(click('motion-toggle'));
+  await page.evaluate(frames(2));
+  const switchedOn = await page.evaluate(SPACING);
+  await page.evaluate(click('motion-toggle'));
+  // The loop rests 2.5 s on the assembled printer before it explodes it.
+  await sleep(4500);
+  const switchedOff = await page.evaluate(SPACING);
+
+  assert.equal(switchedOn, 120, 'the switch going on changes a spacing the viewer has set');
+  assert.equal(switchedOff, 120, 'the switch going off changes a spacing the viewer has set');
+  assert.deepEqual(page.errors, []);
+  await page.close();
 });
 
 test('with Reduce motion on, the last step drops no confetti and holds still, also on Replay', async t => {
@@ -377,7 +460,7 @@ test('the top bar Reduce motion button and the Display switch show the same choi
   await reducing.close(); await page.close();
 });
 
-test('the top bar Reduce motion button stops the front page loop, and the next step opens assembled', async t => {
+test('the top bar Reduce motion button shows the front page assembled, and the next step opens assembled', async t => {
   const url = await ownSite(t);
   assert.ok(model.steps[1].movers.length, 'the second step moves no parts');
   const page = await browser.open(url);
@@ -385,7 +468,7 @@ test('the top bar Reduce motion button stops the front page loop, and the next s
   await page.waitFor(`${SPACING} > 0`, 15000);
 
   await page.evaluate(`document.getElementById('motion-toggle')?.click()`);
-  await page.evaluate(frames(1));
+  await page.evaluate(frames(2));
   const atClick = await page.evaluate(SPACING);
   await sleep(500);
   await page.evaluate(frames(3));
@@ -393,7 +476,7 @@ test('the top bar Reduce motion button stops the front page loop, and the next s
   await page.evaluate(click('start-building'));
   const next = await page.evaluate(NEXT);
 
-  assert.equal(halfASecondLater, atClick, 'the loop goes on after the button is clicked');
+  assert.deepEqual({atClick, halfASecondLater}, {atClick: 0, halfASecondLater: 0}, 'the front page stays exploded after the button is clicked');
   assert.deepEqual(next, {scrub: 1000, playing: false});
   assert.deepEqual(page.errors, []);
   await page.close();
