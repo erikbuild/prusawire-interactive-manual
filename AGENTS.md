@@ -15,8 +15,9 @@ model binary). it is an adaptation of the VORON Trident R2 interactive manual by
 |---|---|---|---|
 | `.` | interactive manual | node 24 (commonjs build tools), python 3.12 through uv (STEP reader), three.js in the browser | the build tools, the chapters and the page |
 
-- there are no deployment manifests: `dist/` is a static site, published to GitHub Pages from
-  the `gh-pages` branch by `npm run deploy`
+- there are no deployment manifests: `dist/` is a static site, published by `npm run deploy`
+  into the `prusawire-r1` folder of the site repository `Positron3D/manuals`, whose `gh-pages`
+  branch GitHub Pages serves
 
 ## what the code does not say
 
@@ -39,6 +40,14 @@ installed a dep, added a log line, fixed a typo - the diff shows those. what bel
 the decision, the constraint that forced it, the alternative rejected, and the measurement
 nobody will repeat.
 
+- 2026-12-24 - the manual lives at https://manuals.positron3d.com/prusawire-r1/, a folder of the
+  site repository `Positron3D/manuals`, beside the Positron V3.2 manual. GitHub Pages serves
+  one custom domain from one repository, so both built sites are published into one: each
+  manual's publish replaces its own folder, keeps the others, and writes the branch as one
+  commit. the publish script and its tests are ported from
+  `erikbuild/positron32-interactive-manual` at `655e184`, where the design, its review and
+  what the review left alone are recorded. the first address forwards and keeps the step.
+  owner's call.
 - 2026-12-24 - the pulley alignment tools are drawn standing on the motors in the three pulley
   steps, though the CAD has them lying on the bed: the one place where a part is drawn
   somewhere the CAD does not have it. the place comes from the tool's screw hole, the motor's

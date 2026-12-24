@@ -12,7 +12,7 @@
     "build:all": "npm run step && npm run build",
     "serve": "python3 -m http.server 8766 --directory dist",
     "test": "node --test \"tests/*.test.cjs\"",
-    "deploy": "npm test && bash scripts/publish-pages.sh"
+    "deploy": "npm test && bash scripts/publish-pages.sh git@github.com:Positron3D/manuals.git prusawire-r1"
   },
   "contributors": [
     "Mairis Skuja (Iconic FAB): VORON Trident R2 interactive manual, which this project is built on"

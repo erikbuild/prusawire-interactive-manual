@@ -8,7 +8,7 @@ it is built on the [VORON Trident R2 interactive manual](https://github.com/mair
 
 | what | where |
 |---|---|
-| this interactive manual | https://erikbuild.github.io/prusawire-interactive-manual/ |
+| this interactive manual | https://manuals.positron3d.com/prusawire-r1/ |
 | Prusawire (printer, CAD, manual) | https://github.com/Positron3D/Prusawire |
 | Prusawire documentation | https://prusawire.positron3d.com |
 | build help | the Positron 3D Discord, `#prusawire-questions`: https://discord.gg/positron |
@@ -30,7 +30,7 @@ needs Node 24 (pinned in `.node-version`), [uv](https://docs.astral.sh/uv/) for 
 | `npm run build:all` | `step`, then `build` |
 | `npm run serve` | serves `dist/` at http://localhost:8766/ |
 | `npm test` | catalog tests, checks of the built model, and a walk through every step in headless Chrome. needs `npm run build` first |
-| `npm run deploy` | `npm test`, then publishes `dist/` to GitHub Pages as the only commit of the `gh-pages` branch. refuses uncommitted changes |
+| `npm run deploy` | `npm test`, then publishes `dist/` into the `prusawire-r1` folder of the site repository, [Positron3D/manuals](https://github.com/Positron3D/manuals), whose `gh-pages` branch GitHub Pages serves. the other folders of that branch stay, its root is `site/` of that repository's `main`, and the branch stays one commit. refuses uncommitted changes |
 | `make test` | the same suite through the Makefile |
 | `node tools/snap.cjs <step id, number, section or chapter>` | renders steps to PNG without a browser, for checking |
 | `make preflight` | the repository's audits: gitignore coverage, sensitive files and secrets in git, `.env.example`, npm and Python dependency pins |
@@ -45,7 +45,7 @@ needs Node 24 (pinned in `.node-version`), [uv](https://docs.astral.sh/uv/) for 
 | `source/Prusawire 2026.R1_Modeled_Belts.step` | the full Prusawire 2026.R1 assembly, exported from Fusion as STEP on 2026-11-09. 236 MB. the chapters are pinned to this export |
 | `source/Prusawire_2026.R1_Assembly_Manual.pdf` | from `Manuals/` in [Positron3D/Prusawire](https://github.com/Positron3D/Prusawire). only chapter authors need it |
 
-`build/` and `dist/` are build output and are not in git. `dist/` is the whole site: `index.html` and one `model-<hash>.bin`. the published copy lives on the `gh-pages` branch, which `npm run deploy` replaces with a single commit on every publish.
+`build/` and `dist/` are build output and are not in git. `dist/` is the whole site: `index.html` and one `model-<hash>.bin`. the published copy lives in the `prusawire-r1` folder of the `gh-pages` branch of [Positron3D/manuals](https://github.com/Positron3D/manuals), which `npm run deploy` rewrites as a single commit on every publish. the `gh-pages` branch of this repository holds only the page that forwards from the manual's first address, `src/moved.html`.
 
 ## environment variables
 

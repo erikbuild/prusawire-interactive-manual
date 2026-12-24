@@ -77,6 +77,20 @@ test('a step opens by its address and lists what it installs', async () => {
   await page.close();
 });
 
+test('the page links to its repository and its issues, and names its own address', async () => {
+  const page = await browser.open(site.url);
+  await page.waitFor(LOADED);
+
+  const links = await page.evaluate(`[...document.querySelectorAll('.about a')].map(a => a.href)`);
+  const canonical = await page.evaluate(`document.querySelector('link[rel="canonical"]')?.href ?? null`);
+
+  assert.ok(links.includes('https://github.com/erikbuild/prusawire-interactive-manual'), `no link to the repository among ${links.join(', ')}`);
+  assert.ok(links.includes('https://github.com/erikbuild/prusawire-interactive-manual/issues'), `no link to the issues among ${links.join(', ')}`);
+  assert.equal(canonical, 'https://manuals.positron3d.com/prusawire-r1/');
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
 // Parts whose name no other part has: the parts list has a row for each of them alone.
 const namedAlone = model.parts.filter(p => model.parts.filter(q => q.name === p.name).length === 1);
 // Whether the step draws the part, read from the parts list, which greys out what is not drawn.
