@@ -83,5 +83,8 @@ does not stop it either.
 - [x] README display line, `docs/CHANGELOG.md`
 - [x] `npm run build` (the model file is unchanged, `model-ab74183f0a.bin`), `npm test` 98 of 98,
       `make preflight` clean
-- [ ] Erik commits
-- [ ] publish with `npm run deploy` and check the switch on the live page
+- [x] Erik commits: approved, `0089829` on `main`, pushed
+- [x] publish: `npm run deploy` (98 of 98), the site built from `0089829`. the live page is
+      byte-identical to `dist/index.html`. in headless Chrome on the live page, flipping the switch
+      saves `{"motion":"reduce"}` and Next opens the following step assembled and not playing, no
+      page errors
