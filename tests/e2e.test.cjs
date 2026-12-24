@@ -348,3 +348,53 @@ test('Reset everything keeps the Reduce motion switch on', async t => {
   assert.deepEqual(page.errors, []);
   await page.close();
 });
+
+// The Reduce motion button in the top bar: whether it is pressed, its hover text, and whether its slash shows.
+const MOTION_BUTTON = `(() => {
+  const b = document.getElementById('motion-toggle');
+  return b && {pressed: b.getAttribute('aria-pressed'), title: b.title, slash: getComputedStyle(b.querySelector('.slash')).display !== 'none'};
+})()`;
+
+test('the top bar Reduce motion button and the Display switch show the same choice', async t => {
+  const url = await ownSite(t);
+  const reducing = await browser.open(url, {media: {'prefers-reduced-motion': 'reduce'}});
+  await reducing.waitFor(LOADED);
+  const withReduce = await reducing.evaluate(MOTION_BUTTON);
+  const page = await browser.open(url);
+  await page.waitFor(LOADED);
+  const withoutPreference = await page.evaluate(MOTION_BUTTON);
+
+  await page.evaluate(`document.getElementById('motion-toggle')?.click()`);
+  const afterClick = {button: await page.evaluate(MOTION_BUTTON), motionSwitch: await page.evaluate(MOTION_SWITCH), stored: await page.evaluate(STORED_MOTION)};
+  await flipReduceMotion(page);
+  const afterSwitchOff = {button: await page.evaluate(MOTION_BUTTON), stored: await page.evaluate(STORED_MOTION)};
+
+  assert.deepEqual(withReduce, {pressed: 'true', title: 'Reduce motion: on (system setting)', slash: true});
+  assert.deepEqual(withoutPreference, {pressed: 'false', title: 'Reduce motion: off (system setting)', slash: false});
+  assert.deepEqual(afterClick, {button: {pressed: 'true', title: 'Reduce motion: on', slash: true}, motionSwitch: true, stored: 'reduce'});
+  assert.deepEqual(afterSwitchOff, {button: {pressed: 'false', title: 'Reduce motion: off (system setting)', slash: false}, stored: null});
+  assert.deepEqual([...reducing.errors, ...page.errors], []);
+  await reducing.close(); await page.close();
+});
+
+test('the top bar Reduce motion button stops the front page loop, and the next step opens assembled', async t => {
+  const url = await ownSite(t);
+  assert.ok(model.steps[1].movers.length, 'the second step moves no parts');
+  const page = await browser.open(url);
+  await page.waitFor(LOADED);
+  await page.waitFor(`${SPACING} > 0`, 15000);
+
+  await page.evaluate(`document.getElementById('motion-toggle')?.click()`);
+  await page.evaluate(frames(1));
+  const atClick = await page.evaluate(SPACING);
+  await sleep(500);
+  await page.evaluate(frames(3));
+  const halfASecondLater = await page.evaluate(SPACING);
+  await page.evaluate(click('start-building'));
+  const next = await page.evaluate(NEXT);
+
+  assert.equal(halfASecondLater, atClick, 'the loop goes on after the button is clicked');
+  assert.deepEqual(next, {scrub: 1000, playing: false});
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});

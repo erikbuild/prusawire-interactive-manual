@@ -752,6 +752,8 @@ function bindOptions() {
     $('opt-trails').checked = prefs.trails;
     $('opt-follow').checked = prefs.follow;
     $('opt-motion').checked = reducedMotion();
+    $('motion-toggle').setAttribute('aria-pressed', String(reducedMotion()));
+    $('motion-toggle').title = `Reduce motion: ${reducedMotion() ? 'on' : 'off'}${prefs.motion === 'system' ? ' (system setting)' : ''}`;
     // The css reads the system setting itself; the attribute says when the switch differs from it.
     if (prefs.motion === 'system') document.documentElement.removeAttribute('data-motion');
     else document.documentElement.setAttribute('data-motion', prefs.motion);
@@ -773,13 +775,16 @@ function bindOptions() {
   $('opt-labels').addEventListener('change', e => { prefs.labels = e.target.checked; savePrefs(); dirty = true; });
   $('opt-trails').addEventListener('change', e => { prefs.trails = e.target.checked; savePrefs(); updateTrails(); dirty = true; });
   $('opt-follow').addEventListener('change', e => { prefs.follow = e.target.checked; savePrefs(); if (prefs.follow) frameCurrent(); });
-  // Landing on the system's own setting goes back to following the system. Turning it on stops
-  // the motion that does not end by itself: the front page loop and the last step's turning.
-  $('opt-motion').addEventListener('change', e => {
-    prefs.motion = e.target.checked === motionMql.matches ? 'system' : e.target.checked ? 'reduce' : 'full';
+  // The Display switch and the top bar button both set Reduce motion. Landing on the system's own
+  // setting goes back to following the system. Turning it on stops the motion that does not end
+  // by itself: the front page loop and the last step's turning.
+  const setReducedMotion = on => {
+    prefs.motion = on === motionMql.matches ? 'system' : on ? 'reduce' : 'full';
     savePrefs(); sync();
     if (reducedMotion()) { stopIntro(); startFinale(false); }
-  });
+  };
+  $('opt-motion').addEventListener('change', e => setReducedMotion(e.target.checked));
+  $('motion-toggle').addEventListener('click', () => setReducedMotion(!reducedMotion()));
   motionMql.addEventListener?.('change', sync);
   $('opt-hue').addEventListener('input', e => { prefs.hue = +e.target.value; savePrefs(); sync(); restyle(); });
   $('hue-reset').addEventListener('click', () => { prefs.hue = null; for (const p of parts) p.hue = null; savePrefs(); sync(); restyle(); });

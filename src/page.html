@@ -81,7 +81,9 @@ button { cursor: pointer; }
 .tbtn:hover { border-color: var(--ink-soft); }
 .tbtn[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
 .tbtn svg { width: 16px; height: 16px; flex: none; }
-.tbtn.theme { width: 34px; padding: 0; justify-content: center; }
+.tbtn.theme, .tbtn.motion { width: 34px; padding: 0; justify-content: center; }
+.tbtn.motion[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.tbtn.motion:not([aria-pressed="true"]) .slash { display: none; }
 .tbtn.theme .i-sun, .tbtn.theme[aria-pressed="true"] .i-moon { display: none; }
 .tbtn.theme[aria-pressed="true"] .i-sun { display: block; }
 .zoom { display: inline-flex; align-items: center; border: 1px solid var(--rule); background: var(--panel); border-radius: 8px; height: 34px; box-shadow: var(--shadow); }
@@ -308,6 +310,7 @@ body[data-mode="explore"] .explore-body { display: block; }
       <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
       <button type="button" id="fit" aria-label="Fit drawing to view" title="Fit (reset view)"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
     </div>
+    <button type="button" class="tbtn motion" id="motion-toggle" aria-pressed="false" aria-label="Reduce motion"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10.5" cy="8" r="3"/><path d="M1.5 5.5h4M1 8h4.5M1.5 10.5h4"/><path class="slash" d="M2.5 2.5l11 11"/></svg></button>
     <button type="button" class="tbtn theme" id="theme-toggle" aria-pressed="false" aria-label="Switch to dark appearance"><svg class="i-moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1z"/></svg><svg class="i-sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg></button>
   </div>
 </header>
