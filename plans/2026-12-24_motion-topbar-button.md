@@ -41,5 +41,8 @@ and picked the symbol on 2026-12-24.
 - [x] `npm run build` (the model file is unchanged, `model-ab74183f0a.bin`), `npm test` 100 of 100,
       `make preflight` clean. the top bar keeps one row on a 1400 px desktop, light and dark. on a
       390 px phone the button sits on the second row beside the light/dark button
-- [ ] Erik commits
-- [ ] publish with `npm run deploy` and check the button on the live page
+- [x] Erik commits: approved, `44ce572` on `main`, pushed
+- [x] publish: `npm run deploy` (100 of 100), the site built from `44ce572`. the live page is
+      byte-identical to `dist/index.html`. in headless Chrome on the live page, clicking the button
+      presses it, titles it `Reduce motion: on`, turns the Display switch on, and Next opens the
+      following step assembled and not playing, no page errors
