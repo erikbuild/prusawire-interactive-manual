@@ -13,6 +13,7 @@
 ### changed
 
 - site: the manual lives at https://manuals.positron3d.com/prusawire-r1/, a folder of the site of Positron 3D's interactive manuals. `npm run deploy` publishes into that folder of the site repository, [Positron3D/manuals](https://github.com/Positron3D/manuals), leaves the other manuals' folders as they are, takes the root of the site from `site/` of that repository's `main`, and keeps its `gh-pages` branch at one commit. a publish is refused when that branch changed while it was being made, and stops when it cannot read what the branch holds
+- site: the first address, https://erikbuild.github.io/prusawire-interactive-manual/, forwards to the new one and keeps the step named after the `#`
 - front page: with *Reduce motion* on it shows the printer assembled, the loop's first frame, where it showed the exploded view at 70% spacing. turning it on while the loop plays jumps to that picture, also when the system setting turns it on, and turning it off starts the loop from it. a view or a spacing the viewer has set is left alone
 
 ## 2026-12-23
